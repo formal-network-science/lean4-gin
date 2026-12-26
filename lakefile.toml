@@ -13,19 +13,19 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "NetworkScience"
 git = "https://github.com/formal-network-science/lean4-netsci"
-rev = "ac8322235ac11cc6cc045a5c32536273ccbc33b8"
+rev = "78578cc6543a9511477437727cc330846bf55712"
 
 # The hub of this paper: Representation learning.
 [[require]]
 name = "NetSciRepresentationLearning"
 git = "https://github.com/formal-network-science/lean4-netsci-representation-learning"
-rev = "d0c3691478670fe57abd348997e8de953767e3cb"
+rev = "1dfcffbc9998111276511c1ef4aba362e0abe6fd"
 
 # The formalization of Kipf and Welling (2017): the propagation rule of graph convolutional networks.
 [[require]]
 name = "Gcn"
 git = "https://github.com/formal-network-science/lean4-gcn"
-rev = "1c5f0fc9c83baea78fb1eb5eb36288a9834efba7"
+rev = "2cb6603423be05d5cca7c3aed37d708fb1564fa3"
 
 [[require]]
 name = "mathlib"

@@ -3,6 +3,7 @@ module
 public import Gin.Basic.Data.MultisetMap
 public import Gin.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import NetworkScience.ForMathlib.Data.Multiset.MapEq
 
 /-! # Section 2: graph neural networks and the Weisfeiler–Lehman test -/
 

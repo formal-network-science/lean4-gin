@@ -275,4 +275,4 @@ alignment:
 acknowledgements: >-
   Mathlib (multisets, simple graphs, matrices, irrational numbers, prime numbers and their logarithms). The
   formalization of Kipf and Welling (2017), lean4-gcn. NetworkScience and NetSciRepresentationLearning, the libraries
-  of the collection.
+  of the collection: the uniqueness of the digits of a number, and multisets of values.

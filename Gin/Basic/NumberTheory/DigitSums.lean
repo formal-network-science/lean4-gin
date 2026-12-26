@@ -6,6 +6,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Nat.Factorization.Defs
 public import Mathlib.Data.Nat.Nth
 public import Mathlib.Data.Nat.PrimeFin
+public import NetworkScience.ForMathlib.Data.Nat.DigitsUnique
 
 /-! # Sums that determine their coefficients
 
@@ -16,29 +17,6 @@ coefficients, whatever their size, by unique factorization. -/
 @[expose] public section
 
 open Finset
-
-/-- The digits in the base `b` are unique. -/
-theorem Nat.digits_unique {b : ℕ} : ∀ {M : ℕ} {c c' : ℕ → ℕ}, (∀ i, c i < b) → (∀ i, c' i < b) →
-    ∑ i ∈ range M, c i * b ^ i = ∑ i ∈ range M, c' i * b ^ i → ∀ i < M, c i = c' i
-  | 0, _, _, _, _, _, _, hi => absurd hi (Nat.not_lt_zero _)
-  | M + 1, c, c', hc, hc', h, i, hi => by
-    have key : ∀ e : ℕ → ℕ, ∑ i ∈ range (M + 1), e i * b ^ i =
-        b * (∑ i ∈ range M, e (i + 1) * b ^ i) + e 0 := fun e => by
-      rw [sum_range_succ', mul_sum]
-      simp only [pow_zero, mul_one, pow_succ]
-      congr 1
-      exact sum_congr rfl fun i _ => by ring
-    rw [key, key] at h
-    have h0 : c 0 = c' 0 := by
-      have := congrArg (· % b) h
-      simpa [Nat.mul_add_mod, Nat.mod_eq_of_lt (hc 0), Nat.mod_eq_of_lt (hc' 0)] using this
-    rcases i with _ | i
-    · exact h0
-    · rw [h0] at h
-      have hb : 0 < b := (Nat.zero_le _).trans_lt (hc 0)
-      exact Nat.digits_unique (c := fun i => c (i + 1)) (c' := fun i => c' (i + 1))
-        (fun i => hc _) (fun i => hc' _) (Nat.eq_of_mul_eq_mul_left hb (Nat.add_right_cancel h)) i
-        (by omega)
 
 namespace Finsupp
 
@@ -99,7 +77,8 @@ theorem eq_of_sum_mul_inv_pow_eq (hZ : Function.Injective Z) {b : ℕ} {a a' : �
       simp only [dig, h2]
   have h1 := hsum a fun x hx => hM x (mem_union_left _ hx)
   rw [h, hsum a' fun x hx => hM x (mem_union_right _ hx)] at h1
-  have h2 := Nat.digits_unique (hdig a' ha') (hdig a ha) (Nat.cast_injective h1)
+  have h2 := Nat.eq_of_sum_mul_pow_eq (fun i _ => hdig a' ha' i) (fun i _ => hdig a ha i)
+    (Nat.cast_injective h1)
   ext x
   by_cases hx : x ∈ a.support ∪ a'.support
   · have hx' := hM x hx

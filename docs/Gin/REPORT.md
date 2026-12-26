@@ -56,7 +56,7 @@ functions that increase from `0` to `1`. The rectified linear unit (ReLU) is not
 | Fact | Where | In the formalization |
 | --- | --- | --- |
 | `ℕ × ℕ` is countable by `(m, n) ↦ 2^(m-1) (2n - 1)`, and so are the finite powers of a countable set | the proof of Lemma 4 | [`Gin.pairing_bijective`](../../Gin/Powerful/Countability.lean#L27), [`Gin.countable_pow`](../../Gin/Powerful/Countability.lean#L54) |
-| The digits of a number in a base are unique | the proof of Lemma 5, "`N`-digit presentation" | [`Finsupp.eq_of_sum_mul_inv_pow_eq`](../../Gin/Basic/NumberTheory/DigitSums.lean#L49) in [`Gin/Basic/`](../../Gin/Basic) |
+| The digits of a number in a base are unique | the proof of Lemma 5, "`N`-digit presentation" | [`Nat.eq_of_sum_mul_pow_eq`](https://github.com/formal-network-science/lean4-netsci/blob/78578cc6543a9511477437727cc330846bf55712/NetworkScience/ForMathlib/Data/Nat/DigitsUnique.lean#L15), and [`Finsupp.eq_of_sum_mul_inv_pow_eq`](../../Gin/Basic/NumberTheory/DigitSums.lean#L27) in [`Gin/Basic/`](../../Gin/Basic) |
 | A nonzero rational multiple of an irrational number is irrational | the proof of Corollary 6 | `Irrational.mul_ratCast` in Mathlib |
 
 ### Does the paper use each cited result correctly?
@@ -250,9 +250,9 @@ Some Lean statements are more general than the paper's:
 - A GNN is a sequence of functions `AGGREGATE` and `COMBINE` ([`Gin.GNN`](../../palomar/Gin/Challenge.lean#L85)). The layers are numbered from `0` in Lean,
   so `aggregate k` is the paper's `AGGREGATE^(k+1)`. A network whose mean or maximum is over the node and its
   neighbors, as in Equation (2.3), is one that keeps the multiset of the neighbors and pools in `COMBINE`
-  ([`Gin.closedMeanGNN`](../../palomar/Gin/Challenge.lean#L198), [`Gin.gcnFeature_eq_feature`](../../Gin/Preliminaries.lean#L161)).
+  ([`Gin.closedMeanGNN`](../../palomar/Gin/Challenge.lean#L198), [`Gin.gcnFeature_eq_feature`](../../Gin/Preliminaries.lean#L162)).
 - The WL test has any injective hash function at each iteration ([`Gin.WLTest`](../../palomar/Gin/Challenge.lean#L124)), which is the paper's "hashes the
-  aggregated labels into *unique* new labels". The decision does not depend on the choice ([`Gin.WLTest.decidesAt_congr`](../../Gin/Preliminaries.lean#L245)).
+  aggregated labels into *unique* new labels". The decision does not depend on the choice ([`Gin.WLTest.decidesAt_congr`](../../Gin/Preliminaries.lean#L246)).
   The paper's features and labels are the same at the start; here the first label is an injective function of the
   feature.
 - "The labels of the nodes between the two graphs differ" means that the multisets of the labels differ, as in the
@@ -450,7 +450,7 @@ This work uses none of these:
 
 - Lemma 5, without a bound on the sizes and with the same number of steps: with `f(x)` the logarithm of a prime
   number `p_{Z(x)}`, the sum is the logarithm of a product of primes, and unique factorization gives the multiset.
-  The library has the step ([`Finsupp.eq_of_sum_mul_log_prime_eq`](../../Gin/Basic/NumberTheory/DigitSums.lean#L115)). Barceló et al. use prime numbers for this.
+  The library has the step ([`Finsupp.eq_of_sum_mul_log_prime_eq`](../../Gin/Basic/NumberTheory/DigitSums.lean#L94)). Barceló et al. use prime numbers for this.
 - Lemma 4: the multisets with at most `k` elements are the images of the sequences with at most `k` elements, a
   countable union of countable sets. The sorting and the dummy element are not needed. The library has the paper's
   argument.
@@ -461,8 +461,8 @@ This work uses none of these:
 
 - [`Gin/Basic/`](../../Gin/Basic) has general facts that could go to Mathlib: a finite combination of powers of a base,
   or of logarithms of primes, determines its coefficients; two lists of natural numbers with the same length and the
-  same sum of every polynomial of a given degree (Prouhet's construction); and multisets that a function maps to the
-  same image.
+  same sum of every polynomial of a given degree (Prouhet's construction); and the finitely many multisets of bounded
+  size with elements in a finite set.
 - [`Gin/External/Hornik1989/`](../../Gin/External/Hornik1989) has exact interpolation by networks with one hidden
   layer, for squashing functions and for ReLU, for other formalizations that need perceptrons with given values.
 - [`Gin.exists_decidesAt_le`](../../Gin/Powerful/Condition.lean#L254) has the number `|V_1| + |V_2|`. As long as the test does not separate two graphs, their

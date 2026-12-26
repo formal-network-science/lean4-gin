@@ -97,7 +97,8 @@ lists them.
   definition of their network, for the comparison with Equation (2.3).
 - [NetworkScience](https://github.com/formal-network-science/lean4-netsci) and
   [NetSciRepresentationLearning](https://github.com/formal-network-science/lean4-netsci-representation-learning),
-  the libraries of the collection above this paper. The proofs use nothing from them.
+  the libraries of the collection above this paper. The first provides the uniqueness of the digits of a
+  number, and the multisets of the values of two functions of which one determines the other.
 
 ## Building
 

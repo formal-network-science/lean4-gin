@@ -6,21 +6,13 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Set.Finite.Lattice
 public import Mathlib.Data.Sym.Card
 
-/-! # Multisets: images under related maps, and finiteness of the multisets of bounded size -/
+/-! # Multisets of bounded size, sums over a multiset, and functions injective on a set -/
 
 @[expose] public section
 
 namespace Multiset
 
-variable {α β γ δ : Type*}
-
-/-- If the images of `s` and `t` under `l` and `l'` agree, and `h a = h' b` whenever `l a = l' b`, then
-the images under `h` and `h'` agree. -/
-theorem map_eq_map_of_imp {s : Multiset α} {t : Multiset β} {l : α → γ} {l' : β → γ} {h : α → δ}
-    {h' : β → δ} (hst : s.map l = t.map l') (H : ∀ a ∈ s, ∀ b ∈ t, l a = l' b → h a = h' b) :
-    s.map h = t.map h' := by
-  rw [← rel_eq, rel_map] at hst ⊢
-  exact hst.mono H
+variable {α : Type*}
 
 theorem finite_card_le [Finite α] (B : ℕ) : {s : Multiset α | s.card ≤ B}.Finite := by
   have h : {s : Multiset α | s.card ≤ B} =
