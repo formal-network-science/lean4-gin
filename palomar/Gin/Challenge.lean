@@ -13,7 +13,7 @@ K. Xu, W. Hu, J. Leskovec, S. Jegelka, *How Powerful are Graph Neural Networks?*
 
 The paper compares graph neural networks (GNN) with the Weisfeiler–Lehman (WL) test of graph isomorphism.
 The theorems below are its numbered results, the claims of its text that make up its main conclusions, and
-some facts about them that the paper does not state, among them two counterexamples. They have `sorry`
+some facts about them that the paper does not state, counterexamples included. They have `sorry`
 proofs. The numbers are the paper's.
 
 * A graph is a simple graph on a finite set of nodes `V`, with a feature for each node. A neighborhood is
@@ -30,9 +30,8 @@ proofs. The numbers are the paper's.
 * `lemma5` and `corollary6`: universal functions of multisets, and of a feature and a multiset, of at most
   `B` elements.
 * `gin_power`, `gin_maximally_powerful` and `gin_kernel`: the Graph Isomorphism Network generalizes the WL
-  test and the WL subtree kernel, and no GNN is more powerful. The perceptrons are exact, not approximate,
-  so the features of the nodes have finitely many values, as the one-hot encodings of Section 4.1 do, and
-  the graphs are bounded, as the multisets of Corollary 6 are: at most `B` nodes, for networks with one
+  test and the WL subtree kernel, and no GNN is more powerful. The input features are one-hot encodings, as
+  in Section 4.1, and the graphs are bounded, as the multisets of Corollary 6 are: at most `B` nodes, for networks with one
   hidden feature for each node, or degrees at most `B`, in `gin_kernel`. `gin_not_all_graphs` shows that
   some bound is needed. The embedding is the concatenation of the sums over the layers `0, …, K`.
 * `lemma7` and `perceptron_less_powerful`: perceptrons with one layer and no bias.
