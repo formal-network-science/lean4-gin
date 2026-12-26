@@ -1,0 +1,4 @@
+# label	±other	reason
+lemma:gin-wl	-theorem:sum	the paper starts from the function f of the proof of Lemma 5 and not from its statement, and the proof does the same: both use the lemma on that function (sumPool_code_injOn)
+gin:kernel	-lemma:gin-wl	the codes of Corollary 6 are not orthonormal, so that their inner products do not count the pairs of equal labels; the proof uses one-hot encodings, by the argument of the paper for the first layer (gin:one-hot-pair)
+gin:kernel	-theorem:condition	the kernel compares the labels of the nodes and not the embeddings, so that the proof uses the induction on the layers in the proof of Theorem 3 (feature_eq_iff_label_eq) and not its statement

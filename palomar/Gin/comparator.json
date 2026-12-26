@@ -1,0 +1,33 @@
+{
+  "challenge_module": "Gin.Challenge",
+  "solution_module": "Gin.Solution",
+  "theorem_names": [
+    "GinChallenge.wl_isomorphic",
+    "GinChallenge.wl_hash",
+    "GinChallenge.wl_iterations",
+    "GinChallenge.lemma2",
+    "GinChallenge.theorem3",
+    "GinChallenge.lemma4",
+    "GinChallenge.lemma5",
+    "GinChallenge.corollary6",
+    "GinChallenge.gin_power",
+    "GinChallenge.gin_maximally_powerful",
+    "GinChallenge.gin_not_all_sizes",
+    "GinChallenge.gin_kernel",
+    "GinChallenge.lemma7",
+    "GinChallenge.perceptron_less_powerful",
+    "GinChallenge.mean_max_unlabeled",
+    "GinChallenge.mean_max_less_powerful",
+    "GinChallenge.corollary8",
+    "GinChallenge.corollary8_integer",
+    "GinChallenge.corollary9",
+    "GinChallenge.gin_zero_less_powerful"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

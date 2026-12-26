@@ -1,0 +1,326 @@
+module
+
+public meta import Lean.Elab.Command
+public meta import Lean.DocString
+-- One `import all` line per module of the libraries, so that proofs are visible to the dependency
+-- traversal (the module system hides them from a plain `import`): every module of `Gin/`
+-- (`Basic/`, `External/` and the paper's library), the paper's Solution in `palomar/`, but not the
+-- Challenge, which holds a copy of the paper's definitions under the library's names, and every
+-- module of the libraries that this repository requires. Generate the lines with
+--   { find Gin -name '*.lean'; (cd palomar && find . -name Solution.lean)
+--     for p in NetworkScience NetSciRepresentationLearning; do
+--       (cd .lake/packages/$p && find $p -name '*.lean' && ls $p.lean); done; } |
+--     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort -u
+-- Of the package Gcn, the formalization of Kipf and Welling (2017), this repository uses the module of the
+-- definitions, `Gcn.Defs`.
+import all Gcn.Defs
+import all Gin.Basic.Algebra.EqualSums
+import all Gin.Basic.Data.MultisetMap
+import all Gin.Basic.NumberTheory.DigitSums
+import all Gin.Defs
+import all Gin.Experiments
+import all Gin.External.Hornik1989.Interpolation
+import all Gin.Framework
+import all Gin.LessPowerful.Degrees
+import all Gin.LessPowerful.KipfWelling
+import all Gin.LessPowerful.Max
+import all Gin.LessPowerful.Mean
+import all Gin.LessPowerful.Perceptrons
+import all Gin.LessPowerful.Structures
+import all Gin.Powerful.Condition
+import all Gin.Powerful.Countability
+import all Gin.Powerful.Mlp
+import all Gin.Powerful.Network
+import all Gin.Powerful.ReluLimits
+import all Gin.Powerful.Sum
+import all Gin.Powerful.Upper
+import all Gin.Preliminaries
+import all Gin.Solution
+import all NetSciRepresentationLearning
+import all NetworkScience
+import all NetworkScience.ForMathlib.Algebra.BigOperators.FinPairs
+import all NetworkScience.ForMathlib.Algebra.BigOperators.Sym2
+import all NetworkScience.ForMathlib.Combinatorics.ClassCount
+import all NetworkScience.ForMathlib.Combinatorics.Pairing
+import all NetworkScience.ForMathlib.MeasureTheory.Integral.Dirichlet
+import all NetworkScience.ForMathlib.Probability.Poisson
+import all NetworkScience.ForMathlib.Probability.PoissonSplitting
+import all NetworkScience.Multigraph.Basic
+import all NetworkScience.Multigraph.Blocks
+import all NetworkScience.Multigraph.Configuration
+import all NetworkScience.Multigraph.Directed
+import all NetworkScience.Partition.Basic
+
+/-!
+# Axiom and dependency audit
+
+Run with `lake env lean scripts/Audit.lean` after `lake build`.
+
+For every numbered result of the paper, this prints the axioms it depends on and the results from
+prior work (`External/`) that it uses, whether proved there or, in a conditional formalization,
+assumed as hypotheses of its statement. It then checks every declaration of the library and the
+theorems that Palomar's comparator checks. The run fails if any of them depends on an axiom other
+than Lean's standard `propext`, `Classical.choice` and `Quot.sound` (a `sorry` shows up as the
+axiom `sorryAx`). Its table of results is the source of the report's dependency table.
+
+It also writes the *route* of every numbered result to `.lake/route_deps.tsv`: the other
+numbered results that its proof uses, found by following the proof through the library's helper
+lemmas and stopping at numbered results, together with the TeX label that the result's docstring
+names in backticks. `scripts/route_check.py` compares these routes with the
+results that the paper's proofs cite.
+
+The library's modules are imported with `import all`, which makes the proofs of their theorems
+available: the module system does not export them otherwise. The traversal tests membership in a
+precomputed set of the library's constants; looking up each constant's module instead
+(`Environment.getModuleIdxFor?`) makes the interpreted script take minutes.
+
+Keep one `import all` line per module of the libraries, each on its own line: a module that is
+missing is still imported through the others, but without its proofs, and the audit then misses the
+axioms and the routes inside them. The CI template checks the list.
+-/
+
+open Lean Elab Command
+
+namespace Audit
+
+/-- The results from prior work, with a short label: the theorems proved in `External/` or, when
+general, in `Basic/`, and, in a conditional formalization, the propositions assumed as hypotheses.
+The traversal stops at them. -/
+meta def externalResults : List (String × Name) :=
+  [("Hornik, Stinchcombe, White 1989, Theorem 2.5", ``External.Hornik1989.theorem2_5)]
+
+/-- The numbered results of the paper, its figures and the claims of its text, in the order of the
+paper. The labels are its TeX labels and, for the claims without one, those of
+`docs/Gin/paper_routes.tsv`. -/
+meta def paperResults : List (String × Name) :=
+  [("def:multiset", ``Gin.definition1),
+   ("gin:gcn-form", ``Gin.gcnFeature_eq_feature),
+   ("gin:k-hop", ``Gin.feature_eq_of_k_hop),
+   ("gin:hash", ``Gin.WLTest.decidesAt_congr),
+   ("gin:sound", ``Gin.WLTest.not_decidesAt_of_isomorphic),
+   ("gin:subtrees", ``Gin.label_eq_iff_subtree_eq),
+   ("gin:kernel-subtrees", ``Gin.kernel_eq_card_subtree),
+   ("theorem:upper", ``Gin.lemma2),
+   ("theorem:condition", ``Gin.theorem3),
+   ("gin:maximal", ``Gin.feature_eq_iff_subtree_eq),
+   ("gin:injective-layers", ``Gin.maximal_iff_injective),
+   ("gin:must-be-injective", ``Gin.injective_of_maximal),
+   ("gin:isomorphic", ``Gin.embed_eq_of_isomorphic),
+   ("gin:not-complete", ``Gin.embed_hexagon_eq),
+   ("gin:depth", ``Gin.theorem3_depth),
+   ("gin:one-hot-similarity", ``Gin.oneHot_dotProduct),
+   ("theorem:countability", ``Gin.lemma4),
+   ("gin:regular", ``Gin.not_decidesAt_of_regular),
+   ("gin:exception", ``Gin.hexagon_twoTriangles),
+   ("theorem:sum", ``Gin.lemma5),
+   ("gin:mean-set", ``Gin.meanPool_injOn_nodup),
+   ("gin:mean-multiset", ``Gin.meanPool_not_injective),
+   ("lemma:gin-wl", ``Gin.corollary6),
+   ("gin:interpolation", ``Gin.exists_isTwoLayerMLP_eqOn),
+   ("gin:mlp-sum", ``Gin.exists_mlp_sum),
+   ("gin:mlp-pair", ``Gin.exists_mlp_pair),
+   ("gin:relu-limit", ``Gin.IsMLP.not_injective_sum),
+   ("gin:mlp-composition", ``Gin.IsMLP.comp),
+   ("gin:one-hot", ``Gin.sumPool_oneHot_injective),
+   ("gin:one-hot-pair", ``Gin.oneHot_pair_injective),
+   ("gin:universal", ``Gin.exists_gin_feature_eq),
+   ("gin:iterations", ``Gin.exists_decidesAt_le),
+   ("gin:power", ``Gin.gin_power),
+   ("gin:conditions", ``Gin.gin_aggregate_not_injective),
+   ("gin:layers", ``Gin.gin_feature_eq_iff),
+   ("gin:readout-upper", ``Gin.exists_decidesAt_of_ginEmbed_ne),
+   ("gin:size-bound", ``Gin.gin_not_all_sizes),
+   ("gin:maximal-power", ``Gin.gin_maximally_powerful),
+   ("gin:kernel", ``Gin.gin_kernel),
+   ("theorem:mlp", ``Gin.lemma7),
+   ("gin:bias", ``Gin.exists_perceptron_injOn),
+   ("gin:not-universal", ``Gin.perceptron_not_universal),
+   ("gin:perceptron-less-powerful", ``Gin.perceptron_less_powerful),
+   ("fig:ranking", ``Gin.aggregators_capture),
+   ("gin:ranking", ``Gin.aggregators_ranking),
+   ("gin:ranking-strict", ``Gin.aggregators_ranking_strict),
+   ("fig:all-same", ``Gin.figure3a),
+   ("gin:unlabeled", ``Gin.mean_max_unlabeled),
+   ("gin:graphsage", ``Gin.graphSage_unlabeled),
+   ("gin:closed-unlabeled", ``Gin.closed_unlabeled),
+   ("gin:gcn-unlabeled", ``Gin.gcnFeature_unlabeled),
+   ("gin:gcn-regular", ``Gin.gcn_eq_gcnFeature),
+   ("gin:gcn-degrees", ``Gin.gcnLayer_star),
+   ("gin:gcn-figure3c", ``Gin.gcnFeature_figure3c),
+   ("gin:less-powerful", ``Gin.mean_max_less_powerful),
+   ("gin:degree-mean", ``Gin.mean_recovers_sum),
+   ("gin:degree-max", ``Gin.max_not_recovers_sum),
+   ("fig:max-fail", ``Gin.figure3b),
+   ("fig:mean-fail", ``Gin.figure3c),
+   ("gin:mean-copies", ``Gin.meanPool_nsmul),
+   ("gin:mean-distribution", ``Gin.meanPool_eq_of_sameDistribution),
+   ("theorem:mean", ``Gin.corollary8),
+   ("gin:mean-integer", ``Gin.corollary8_integer),
+   ("gin:mean-integer-iff", ``Gin.SameDistribution.exists_nsmul_iff),
+   ("gin:mean-bounded", ``Gin.corollary8_bounded),
+   ("gin:max-set", ``Gin.maxPool_eq_of_mem_iff),
+   ("gin:max-neither", ``Gin.maxPool_neither),
+   ("theorem:max-pooling", ``Gin.corollary9),
+   ("gin:gin-zero", ``Gin.gin_zero_less_powerful),
+   ("gin:mean-readout", ``Gin.mean_readout_unlabeled)]
+
+/-- The theorems that Palomar's comparator checks (`theorem_names` of
+`palomar/Gin/comparator.json`), as the Solution restates them. -/
+meta def solutionResults : List Name :=
+  [``GinChallenge.wl_isomorphic,
+   ``GinChallenge.wl_hash,
+   ``GinChallenge.wl_iterations,
+   ``GinChallenge.lemma2,
+   ``GinChallenge.theorem3,
+   ``GinChallenge.lemma4,
+   ``GinChallenge.lemma5,
+   ``GinChallenge.corollary6,
+   ``GinChallenge.gin_power,
+   ``GinChallenge.gin_maximally_powerful,
+   ``GinChallenge.gin_not_all_sizes,
+   ``GinChallenge.gin_kernel,
+   ``GinChallenge.lemma7,
+   ``GinChallenge.perceptron_less_powerful,
+   ``GinChallenge.mean_max_unlabeled,
+   ``GinChallenge.mean_max_less_powerful,
+   ``GinChallenge.corollary8,
+   ``GinChallenge.corollary8_integer,
+   ``GinChallenge.corollary9,
+   ``GinChallenge.gin_zero_less_powerful]
+
+/-- Lean's standard axioms. -/
+meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+
+/-- Whether `m` is a module of the libraries: under the root `Gin` (`Basic/`, `External/`,
+the paper's library and the Solution) but not the Challenge, or of a library that this repository
+requires. -/
+meta def isLibraryModule (m : Name) : Bool :=
+  ((`Gin).isPrefixOf m && m != `Gin.Challenge) || (`NetworkScience).isPrefixOf m ||
+    (`NetSciRepresentationLearning).isPrefixOf m || (`Gcn).isPrefixOf m
+
+/-- The constants declared in the library. -/
+meta def libraryConstants (env : Environment) : NameSet := Id.run do
+  let mut s : NameSet := {}
+  for m in env.header.moduleNames, d in env.header.moduleData do
+    if isLibraryModule m then
+      for c in d.constNames do
+        s := s.insert c
+  return s
+
+/-- The constants used by the type and the value of `c`. -/
+meta def usedConstants (env : Environment) (c : Name) : Array Name :=
+  match env.find? c with
+  | some (.thmInfo t) => t.type.getUsedConstants ++ t.value.getUsedConstants
+  | some (.defnInfo d) => d.type.getUsedConstants ++ d.value.getUsedConstants
+  | some (.opaqueInfo o) => o.type.getUsedConstants ++ o.value.getUsedConstants
+  | some (.inductInfo i) => i.type.getUsedConstants ++ i.ctors.toArray
+  | some ci => ci.type.getUsedConstants
+  | none => #[]
+
+/-- The external results reached from `root` through constants of the library, without looking
+inside the proofs of the external results themselves. `deps` caches the constants of the library
+that each constant uses, across calls. -/
+meta def externalUses (env : Environment) (library : NameSet) (deps : NameMap (Array Name))
+    (root : Name) :
+    List Name × NameMap (Array Name) := Id.run do
+  let externals := externalResults.map (·.2)
+  let mut deps := deps
+  let mut visited : NameSet := {}
+  let mut stack : List Name := [root]
+  let mut found : NameSet := {}
+  while true do
+    match stack with
+    | [] => break
+    | c :: rest =>
+      stack := rest
+      if visited.contains c then continue
+      visited := visited.insert c
+      if c != root && externals.contains c then
+        found := found.insert c
+        continue
+      let ds := match deps.find? c with
+        | some ds => ds
+        | none => (usedConstants env c).filter library.contains
+      deps := deps.insert c ds
+      for d in ds do
+        if !visited.contains d then stack := d :: stack
+  return (externalResults.filterMap fun (_, n) => if found.contains n then some n else none, deps)
+
+/-- Where `#audit` writes the routes, relative to the project root (`.lake/` is not committed). -/
+meta def routeFile : System.FilePath := ".lake/route_deps.tsv"
+
+/-- The numbered results that the proof of `root` uses: those reached from it through constants
+of the library, without looking inside the proofs of numbered results themselves. -/
+meta def resultUses (env : Environment) (library results : NameSet) (root : Name) :
+    Array Name := Id.run do
+  let mut visited : NameSet := {}
+  let mut stack : List Name := (usedConstants env root).toList
+  let mut found : Array Name := #[]
+  while true do
+    match stack with
+    | [] => break
+    | c :: rest =>
+      stack := rest
+      if visited.contains c || c == root then continue
+      visited := visited.insert c
+      if results.contains c then
+        found := found.push c
+        continue
+      if !library.contains c then continue
+      for d in usedConstants env c do
+        if !visited.contains d then stack := d :: stack
+  return found
+
+/-- The code spans of the docstring of `c` that contain no space or comma: the candidates for its
+TeX label. -/
+meta def docLabels (env : Environment) (c : Name) : IO (Array String) := do
+  let some doc ← findDocString? env c | return #[]
+  let mut out : Array String := #[]
+  let mut inside := false
+  for part in doc.splitOn "`" do
+    if inside && !part.isEmpty && !part.any (fun ch => ch.isWhitespace || ch == ',') then
+      out := out.push part
+    inside := !inside
+  return out
+
+elab "#audit" : command => do
+  let env ← getEnv
+  let mut bad : Array Name := #[]
+  let library := libraryConstants env
+  let mut deps : NameMap (Array Name) := {}
+  let mut rows : Array String := #["| Result | Lean | Results from prior work used | Axioms |",
+    "| --- | --- | --- | --- |"]
+  for (label, n) in paperResults do
+    let axs ← liftCoreM <| collectAxioms n
+    if axs.any (!standardAxioms.contains ·) then bad := bad.push n
+    let (uses, deps') := externalUses env library deps n
+    deps := deps'
+    let usesStr := if uses.isEmpty then "–" else ", ".intercalate (uses.map fun u => s!"`{u}`")
+    let axStr := ", ".intercalate (axs.toList.map toString)
+    rows := rows.push s!"| {label} | `{n}` | {usesStr} | {axStr} |"
+  for n in solutionResults ++ externalResults.map (·.2) do
+    let axs ← liftCoreM <| collectAxioms n
+    if axs.any (!standardAxioms.contains ·) then bad := bad.push n
+  -- Every declaration of the library, including private and auxiliary ones.
+  for c in library do
+    let axs ← liftCoreM <| collectAxioms c
+    if axs.any (!standardAxioms.contains ·) then bad := bad.push c
+  -- The routes: for each numbered result, its docstring's labels and the results it uses.
+  let results : NameSet := paperResults.foldl (fun s p => s.insert p.2) {}
+  let mut routes : Array String := #[]
+  for (label, n) in paperResults do
+    let labels ← docLabels env n
+    let uses := resultUses env library results n
+    routes := routes.push (s!"{label}\t{n}\t{",".intercalate labels.toList}\t" ++
+      ",".intercalate (uses.map toString).toList)
+  IO.FS.createDirAll ".lake"
+  IO.FS.writeFile routeFile ("\n".intercalate routes.toList ++ "\n")
+  logInfo ("\n".intercalate rows.toList ++
+    s!"\n\nChecked {library.size} declarations of the library: " ++
+    (if bad.isEmpty then "all use only the standard axioms." else "see the error."))
+  unless bad.isEmpty do
+    throwError m!"non-standard axioms used by: {bad}"
+
+end Audit
+
+#audit

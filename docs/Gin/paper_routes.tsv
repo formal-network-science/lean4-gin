@@ -1,0 +1,115 @@
+# label	environment	proved	cited statements
+# Xu, Hu, Leskovec, Jegelka 2019. The rows of the numbered results come from the theorem environments of
+# the TeX source, and their citations from the proofs in its appendix. The other rows are the figures, under
+# their TeX labels, and the claims of the text, under labels of the formalization (gin:...), in the order of
+# the paper, written by hand from the TeX source. A claim has proved = 1 when the paper says from what it
+# follows, and the row then has the labels it follows from.
+#
+# Section 2
+gin:gcn-form	claim	0
+gin:k-hop	claim	0
+gin:hash	claim	0
+gin:sound	claim	0
+gin:subtrees	claim	0
+# "the counts of different rooted subtrees in the graph": from the labels as subtrees.
+gin:kernel-subtrees	claim	1	gin:subtrees
+#
+# Section 3
+def:multiset	definition	0
+# "maps two nodes to the same location only if they have identical subtree structures": the labels of the
+# test are these subtrees.
+gin:maximal	claim	1	gin:subtrees
+# "a maximally powerful GNN would never map two different neighborhoods [...] to the same representation. This
+# means its aggregation scheme must be injective." It follows from the definition of the subtrees.
+gin:injective-layers	claim	1	gin:subtrees
+gin:must-be-injective	claim	1
+#
+# Section 4
+# "we want isomorphic graphs to be mapped to the same representation and non-isomorphic ones to different
+# representations": the first holds, and the second does not.
+gin:isomorphic	claim	0
+gin:not-complete	claim	0
+theorem:upper	lemma	1
+theorem:condition	theorem	1
+theorem:countability	lemma	1
+gin:regular	claim	0
+gin:exception	claim	1	gin:regular
+gin:iterations	claim	0
+# "With a sufficient number of GNN layers".
+gin:depth	claim	1	theorem:condition,gin:iterations
+gin:one-hot-similarity	claim	0
+#
+# Section 4.1
+theorem:sum	lemma	1
+gin:mean-set	claim	0
+gin:mean-multiset	claim	0
+lemma:gin-wl	corollary	1	theorem:sum
+# "We can use multi-layer perceptrons (MLPs) to model and learn f and phi in Corollary 6, thanks to the
+# universal approximation theorem": the theorem is replaced by exact interpolation on finite sets.
+gin:interpolation	claim	0
+gin:mlp-sum	claim	1	theorem:sum,gin:interpolation
+gin:mlp-pair	claim	1	lemma:gin-wl,gin:interpolation
+gin:relu-limit	claim	0
+gin:mlp-composition	claim	0
+gin:one-hot	claim	0
+gin:one-hot-pair	claim	1	gin:one-hot
+# Equation (4.1), GIN: one perceptron computes the composition of the functions of two layers.
+gin:universal	claim	1	gin:interpolation
+gin:conditions	claim	0
+gin:layers	claim	1	theorem:countability,lemma:gin-wl,gin:one-hot-pair,gin:universal
+#
+# Section 4.2
+# "By Theorem 3 and Corollary 6, [...] it provably generalizes the WL test and the WL subtree kernel". The
+# perceptrons and the one-hot encodings are those of Section 4.1, and the countability of the features is
+# Lemma 4.
+gin:power	claim	1	theorem:upper,theorem:condition,theorem:countability,lemma:gin-wl,gin:one-hot-pair,gin:universal
+# "This model generalizes the WL test and hence achieves maximum discriminative power among GNNs."
+gin:maximal-power	claim	1	theorem:upper,gin:power
+# Equation (4.2) reads all the layers, and Lemma 2 is applied to each.
+gin:readout-upper	claim	1	theorem:upper
+gin:size-bound	claim	0
+gin:kernel	claim	1	theorem:condition,lemma:gin-wl,gin:one-hot-pair,gin:universal
+#
+# Section 5.1
+theorem:mlp	lemma	1
+gin:bias	claim	0
+gin:not-universal	claim	0
+gin:perceptron-less-powerful	claim	0
+#
+# Section 5.2
+fig:ranking	figure	0
+gin:ranking	claim	1	fig:ranking
+gin:ranking-strict	claim	1	fig:ranking,gin:mean-copies,gin:max-neither
+fig:all-same	figure	1	gin:unlabeled
+# "The same argument can be applied to any unlabeled graph."
+gin:unlabeled	claim	1	gin:mean-distribution,gin:max-set
+gin:graphsage	claim	1	gin:unlabeled
+gin:closed-unlabeled	claim	0
+gin:gcn-unlabeled	claim	1	gin:gcn-form,gin:closed-unlabeled
+gin:gcn-regular	claim	0
+gin:gcn-degrees	claim	0
+gin:gcn-figure3c	claim	0
+gin:less-powerful	claim	1	gin:unlabeled,gin:closed-unlabeled
+gin:degree-mean	claim	0
+gin:degree-max	claim	0
+fig:max-fail	figure	1	gin:max-set
+fig:mean-fail	figure	1	gin:mean-distribution,gin:max-set
+#
+# Section 5.3
+gin:mean-copies	claim	0
+gin:mean-distribution	claim	1	gin:mean-copies
+theorem:mean	corollary	1	gin:mean-distribution
+gin:mean-integer	claim	0
+gin:mean-integer-iff	claim	0
+gin:mean-bounded	claim	1	gin:mean-distribution
+#
+# Section 5.4
+gin:max-set	claim	0
+gin:max-neither	claim	1	gin:max-set
+theorem:max-pooling	corollary	1	gin:max-set
+#
+# Section 7
+gin:gin-zero	claim	1	gin:power
+# "Mean-aggregation GNNs, however, fail to capture any structures of the unlabeled graphs (as predicted in
+# Section 5.2)". The mean as readout does not see the number of nodes.
+gin:mean-readout	claim	1	gin:unlabeled,gin:closed-unlabeled,gin:mean-copies
