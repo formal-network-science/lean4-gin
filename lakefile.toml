@@ -21,6 +21,12 @@ name = "NetSciRepresentationLearning"
 git = "https://github.com/formal-network-science/lean4-netsci-representation-learning"
 rev = "d0c3691478670fe57abd348997e8de953767e3cb"
 
+# The formalization of Kipf and Welling (2017): the propagation rule of graph convolutional networks.
+[[require]]
+name = "Gcn"
+git = "https://github.com/formal-network-science/lean4-gcn"
+rev = "1c5f0fc9c83baea78fb1eb5eb36288a9834efba7"
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
