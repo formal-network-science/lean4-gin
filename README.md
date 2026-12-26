@@ -39,14 +39,14 @@ its argument, and without any bound the claims fail for rectified linear units. 
 ## Main results
 
 The theorems are in the Challenge, [`palomar/Gin/Challenge.lean`](palomar/Gin/Challenge.lean), with their
-definitions, among them `GNN`, [`WLTest`](palomar/Gin/Challenge.lean#L125), [`ginEmbed`](palomar/Gin/Challenge.lean#L241), [`meanGNN`](palomar/Gin/Challenge.lean#L183) and [`maxGNN`](palomar/Gin/Challenge.lean#L191). The rows marked with a star are in the
+definitions, among them `GNN`, [`WLTest`](palomar/Gin/Challenge.lean#L124), [`ginEmbed`](palomar/Gin/Challenge.lean#L240), [`meanGNN`](palomar/Gin/Challenge.lean#L182) and [`maxGNN`](palomar/Gin/Challenge.lean#L190). The rows marked with a star are in the
 library only.
 
 | Paper | Lean | Statement |
 | --- | --- | --- |
 | Lemma 2 | [`Gin.lemma2`](Gin/Powerful/Upper.lean#L38) | if a GNN with `K` layers gives two graphs different embeddings, the WL test tells them apart at the iteration `K` |
 | Theorem 3 | [`Gin.theorem3`](Gin/Powerful/Condition.lean#L45) | with injective functions and readout, a GNN tells apart the graphs that the WL test tells apart, with as many layers as the test needs iterations |
-| Section 4 | [`GinChallenge.wl_iterations`](palomar/Gin/Challenge.lean#L280) | the test needs at most `2 B` iterations for graphs with at most `B` nodes |
+| Section 4 | [`GinChallenge.wl_iterations`](palomar/Gin/Challenge.lean#L279) | the test needs at most `2 B` iterations for graphs with at most `B` nodes |
 | Lemma 4 | [`Gin.lemma4`](Gin/Powerful/Countability.lean#L119) | from a countable set of input features, each layer has countably many features |
 | Lemma 5 | [`Gin.lemma5`](Gin/Powerful/Sum.lean#L71) | on a countable set there is `f` whose sums over multisets of bounded size are all different, so that every function of these multisets is a function of the sum |
 | Corollary 6 | [`Gin.corollary6`](Gin/Powerful/Sum.lean#L125) | the same for pairs `(c, X)` and `(1 + ε) f(c) + ∑ f(x)`, for every irrational `ε` |

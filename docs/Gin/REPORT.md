@@ -247,11 +247,11 @@ Some Lean statements are more general than the paper's:
 
 - A graph is a simple graph on a finite type of nodes, with a feature for each node. Neighborhoods are multisets,
   and may be empty.
-- A GNN is a sequence of functions `AGGREGATE` and `COMBINE` ([`Gin.GNN`](../../palomar/Gin/Challenge.lean#L86)). The layers are numbered from `0` in Lean,
+- A GNN is a sequence of functions `AGGREGATE` and `COMBINE` ([`Gin.GNN`](../../palomar/Gin/Challenge.lean#L85)). The layers are numbered from `0` in Lean,
   so `aggregate k` is the paper's `AGGREGATE^(k+1)`. A network whose mean or maximum is over the node and its
   neighbors, as in Equation (2.3), is one that keeps the multiset of the neighbors and pools in `COMBINE`
-  ([`Gin.closedMeanGNN`](../../palomar/Gin/Challenge.lean#L199), [`Gin.gcnFeature_eq_feature`](../../Gin/Preliminaries.lean#L161)).
-- The WL test has any injective hash function at each iteration ([`Gin.WLTest`](../../palomar/Gin/Challenge.lean#L125)), which is the paper's "hashes the
+  ([`Gin.closedMeanGNN`](../../palomar/Gin/Challenge.lean#L198), [`Gin.gcnFeature_eq_feature`](../../Gin/Preliminaries.lean#L161)).
+- The WL test has any injective hash function at each iteration ([`Gin.WLTest`](../../palomar/Gin/Challenge.lean#L124)), which is the paper's "hashes the
   aggregated labels into *unique* new labels". The decision does not depend on the choice ([`Gin.WLTest.decidesAt_congr`](../../Gin/Preliminaries.lean#L245)).
   The paper's features and labels are the same at the start; here the first label is an injective function of the
   feature.
@@ -270,7 +270,7 @@ Some Lean statements are more general than the paper's:
 - `ℝ^n` in Lemma 5 and Corollaries 6 and 8: the function `f` exists for every `n ≥ 1`. `ℝ^∞` in Corollary 9 is the
   space of all sequences of real numbers. The maximum is over each coordinate.
 - "Same distribution": the same proportion of each element.
-- MLPs in the theorems on GIN have two layers, ReLU and any width ([`Gin.IsTwoLayerMLP`](../../palomar/Gin/Challenge.lean#L216)). One perceptron computes
+- MLPs in the theorems on GIN have two layers, ReLU and any width ([`Gin.IsTwoLayerMLP`](../../palomar/Gin/Challenge.lean#L215)). One perceptron computes
   `f^(k+1) ∘ φ^(k)`, as the paper says, by interpolation on a finite set. That perceptrons of any depth are closed
   under composition is [`Gin.IsMLP.comp`](../../Gin/Powerful/Mlp.lean#L101).
 - "Generalizes the WL test and the WL subtree kernel" (Section 4.2): the embedding by GIN separates two graphs
@@ -468,4 +468,4 @@ This work uses none of these:
 - [`Gin.exists_decidesAt_le`](../../Gin/Powerful/Condition.lean#L254) has the number `|V_1| + |V_2|`. As long as the test does not separate two graphs, their
   sets of labels are equal, so that `|V_1|` iterations should be enough.
 - The theorem of Geerts, Mazowiecki and Pérez on the network of Kipf and Welling, and that of Amir et al. on analytic
-  activation functions, could start from [`Gin.GNN`](../../palomar/Gin/Challenge.lean#L86) and [`Gin.WLTest`](../../palomar/Gin/Challenge.lean#L125).
+  activation functions, could start from [`Gin.GNN`](../../palomar/Gin/Challenge.lean#L85) and [`Gin.WLTest`](../../palomar/Gin/Challenge.lean#L124).
