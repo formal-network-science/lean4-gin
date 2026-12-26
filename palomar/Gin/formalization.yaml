@@ -1,0 +1,278 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Xu, Hu, Leskovec, Jegelka 2019: how powerful are graph neural networks"
+  description: >-
+    A Lean 4 formalization of Xu, Hu, Leskovec and Jegelka, "How Powerful are Graph Neural Networks?" (ICLR 2019).
+    A graph neural network computes a feature for each node of a graph by layers, each of which combines the
+    feature of the node with the multiset of those of its neighbors, and an embedding of the graph from the
+    multiset of the features of its nodes. The paper compares the graphs that such networks tell apart with those
+    that the Weisfeiler-Lehman (WL) test of graph isomorphism tells apart.
+
+
+    Proved: a network with K layers tells apart no more graphs than K iterations of the test; with injective
+    functions it tells apart as many; countability of the features propagates across the layers; on a countable
+    set there is a function whose sums over multisets of bounded size are all different, and the same for pairs of
+    an element and a multiset; for graphs with bounded degrees and one-hot features, there are perceptrons with
+    two layers and rectified linear units such that the Graph Isomorphism Network (GIN) tells apart exactly the
+    graphs that the test tells apart, and the inner product of its embeddings is the WL subtree kernel; for graphs
+    with a bounded number of nodes, one hidden feature for each node is enough, and GIN tells apart all that any
+    network with as many layers tells apart; for every GIN with rectified linear units there are two graphs on which
+    it fails.
+
+
+    On less powerful networks: two multisets that no perceptron with one layer and no bias distinguishes, and two
+    graphs that no network with such perceptrons does; networks that aggregate by means or by maxima give one
+    feature to all the nodes of unlabeled graphs, and are strictly less powerful than the test, the form of the
+    graph convolutional network in the paper included; the mean determines the distribution of a multiset, and the
+    maximum its underlying set; and two graphs that a GIN tells apart and no GIN with epsilon = 0 does.
+
+
+    Corollary 8 is corrected: the factor between two multisets with the same distribution is a rational number, and
+    not always an integer. The experiments are not formalized.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["cs.LG", "cs.CV", "stat.ML"]
+  msc2020: ["68T07", "05C60", "68R10", "05C82"]
+
+sources:
+  - title: "How Powerful are Graph Neural Networks?"
+    authors:
+      - "Keyulu Xu"
+      - "Weihua Hu"
+      - "Jure Leskovec"
+      - "Stefanie Jegelka"
+    id: "arxiv:1810.00826v3"
+    type: "article"
+    location: "7th International Conference on Learning Representations (ICLR 2019); arXiv:1810.00826"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "Multilayer feedforward networks are universal approximators"
+    authors:
+      - "Kurt Hornik"
+      - "Maxwell Stinchcombe"
+      - "Halbert White"
+    id: "doi:10.1016/0893-6080(89)90020-8"
+    type: "article"
+    location: "Neural Networks 2(5), 359-366 (1989), Theorem 2.5"
+    relationship: "adapts"
+    note: >-
+      Exact interpolation at finitely many points by a network with one hidden layer, by the source's argument, for
+      squashing functions, and from it for rectified linear units. The paper cites the work for universal
+      approximation, which gives functions close to the ones that it needs, and not these functions.
+  - title: "Semi-Supervised Classification with Graph Convolutional Networks"
+    authors:
+      - "Thomas N. Kipf"
+      - "Max Welling"
+    id: "arxiv:1609.02907"
+    type: "article"
+    location: "5th International Conference on Learning Representations (ICLR 2017)"
+    relationship: "background"
+    note: >-
+      The propagation rule that Eq. (2.3) of the paper describes with a mean. The library compares the two, with the
+      definition of the formalization of that paper.
+
+related_formalizations:
+  - id: "https://github.com/formal-network-science/lean4-gcn"
+    relationship: "builds-on"
+    note: >-
+      The formalization of Kipf and Welling (2017). The library uses its definition of the network, outside the
+      Challenge.
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "independent"
+    note: >-
+      PaperLib has both directions of the relation of message-passing networks with the Weisfeiler-Leman test, after
+      Morris et al. (2019), with messages that depend on both ends of an edge, and the sum and the mean as readouts
+      for the upper bound. It does not treat GIN, injective readouts, the kernel, or means and maxima as
+      aggregators. Not used.
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "independent"
+    note: >-
+      Color refinement in Lean 4: the stable coloring, the soundness of the test, a number of iterations that is
+      enough, regular graphs, and the higher-dimensional forms. It does not treat networks. Not used.
+
+status:
+  scope: >-
+    The numbered results of the paper and the mathematical claims of its text, figures and footnotes are formalized
+    and proved, with the one result that the proofs take from the literature, exact interpolation by a network with
+    one hidden layer. False as printed, with a counterexample proved: that two multisets with the same distribution
+    differ by an integer factor (Corollary 8, proved with a rational factor), and that GIN satisfies the conditions
+    of Theorem 3, since its sum is not injective on all multisets. With a condition that the paper does not state:
+    the claims on GIN are for one-hot features and graphs with bounded degrees, or a bounded number of nodes, where
+    the paper has a bound for multisets and does not repeat it, and without any bound they are false for rectified
+    linear units; the claim on unlabeled graphs, for the mean and the
+    maximum over the neighbors, is for graphs without isolated nodes; Corollaries 8 and 9 are for nonempty
+    multisets. Not formalized: the experiments, expectations without a precise statement, and the citations that
+    only give context.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code 2.1.358 (VS Code extension)"
+      tool_setup: >-
+        The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper), version 4.8.3: a main
+        session that wrote the inventory, the statements, the proofs and the documents, and sub-agents of the same
+        model that searched the literature and checked the statements, the proofs and the report.
+      cost:
+        wall_time: "1.18 h elapsed; 0.6 h of work by the sub-agents in all"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        The maintainer asked for the formalization of the paper with the formalize-math-paper skill.
+    - method: "agent"
+      models: ["claude-haiku-5-5"]
+      framework: "Claude Code 2.1.358 (VS Code extension)"
+      tool_setup: "A sub-agent that fetched web pages for the search of the literature."
+      cost:
+        wall_time: "included above"
+        spend_usd: "not tracked"
+  spend_usd: "not tracked"
+  notes: >-
+    The maintainer chose the paper; Claude Code with Claude Opus 5.6 wrote the formalization and the documents. No
+    person has reviewed the proofs. See docs/Gin/CREDITS.md in the repository at the submitted commit.
+
+fidelity:
+  divergences: >-
+    Statements: the correction of Corollary 8 and the added conditions listed under the scope. Readings: a graph is a
+    simple graph on a finite set of nodes; the WL test has any injective hash function at each iteration, and tells
+    two graphs apart when the multisets of their labels differ; a sufficient number of layers is any number that is
+    at least the iteration at which the test decides; bounded size is at most a given number of elements;
+    generalizing the WL subtree kernel is having it as the inner product of the embeddings; maximum discriminative
+    power is telling apart every two graphs that some network with the same input and as many layers tells apart.
+    Proofs that depart from the paper's, each because of a gap there: Lemma 2 compares nodes of the two graphs in its
+    induction, where the paper compares nodes of one graph; Lemma 4 is about functions of pairs of a feature and a
+    multiset; the power of GIN applies Theorem 3 to a network with injective functions whose features GIN encodes on
+    graphs with bounded degrees, and uses exact interpolation in the place of universal approximation; the subtree kernel
+    uses one-hot codes, since the codes of Corollary 6 are not orthonormal; Corollary 8 compares both multisets with
+    a common repetition, and its function is the logarithm of a prime number for each element, since the paper's
+    function needs a bound on the sizes. See docs/Gin/REPORT.md, Sections 3 to 7.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.6 sub-agent, first check: the statements against the paper"
+    - "Claude Opus 5.6 sub-agent, second check: the proofs against the paper's and the cited result against its source"
+    - "Claude Opus 5.6 sub-agent, third check: the statements that changed after the first two"
+    - "Claude Opus 5.6 sub-agent, fourth check: the report's findings and its account of the literature"
+  notes: >-
+    Independent agents checked the statements against the LaTeX source, looked for vacuous or misstated theorems,
+    compared the proofs with the paper's arguments, and checked the report. No person has reviewed the work.
+
+alignment:
+  namespace: "GinChallenge"
+  statements:
+    - source: "Section 2, the WL test"
+      lean: "GinChallenge.wl_isomorphic"
+      module: "Gin.Challenge"
+      status: "proved"
+      note: "the test never tells two isomorphic graphs apart"
+    - source: "Section 2, the WL test"
+      lean: "GinChallenge.wl_hash"
+      module: "Gin.Challenge"
+      status: "proved"
+      note: "the decision does not depend on the choice of the injective hash functions"
+    - source: "Section 4, sufficient iterations"
+      lean: "GinChallenge.wl_iterations"
+      module: "Gin.Challenge"
+      status: "proved, with an explicit number"
+      note: "2 B iterations are enough for graphs with at most B nodes"
+    - source: "Lemma 2"
+      lean: "GinChallenge.lemma2"
+      module: "Gin.Challenge"
+      status: "proved"
+      note: "a network with K layers tells apart no more graphs than the test at the iteration K (E2 in the report)"
+    - source: "Theorem 3"
+      lean: "GinChallenge.theorem3"
+      module: "Gin.Challenge"
+      status: "proved"
+      note: "a network with injective functions and readout tells apart the graphs that the test tells apart"
+    - source: "Lemma 4"
+      lean: "GinChallenge.lemma4"
+      module: "Gin.Challenge"
+      status: "proved"
+      note: "the features of each layer are countable"
+    - source: "Lemma 5"
+      lean: "GinChallenge.lemma5"
+      module: "Gin.Challenge"
+      status: "proved"
+      note: "sums over multisets of bounded size are universal"
+    - source: "Corollary 6"
+      lean: "GinChallenge.corollary6"
+      module: "Gin.Challenge"
+      status: "proved"
+      note: "the same for pairs of an element and a multiset, for every irrational epsilon"
+    - source: "Section 4.2, GIN generalizes the WL test"
+      lean: "GinChallenge.gin_power"
+      module: "Gin.Challenge"
+      status: "proved, for one-hot features and graphs with a bounded number of nodes"
+      note: "GIN tells apart exactly the graphs that the test tells apart (E3 and E4 in the report)"
+    - source: "Section 4.1, maximum discriminative power"
+      lean: "GinChallenge.gin_maximally_powerful"
+      module: "Gin.Challenge"
+      status: "proved, for one-hot features and graphs with a bounded number of nodes"
+      note: "GIN tells apart every two graphs that some network with as many layers tells apart"
+    - source: "Section 4.2, no GIN for all graphs"
+      lean: "GinChallenge.gin_not_all_graphs"
+      module: "Gin.Challenge"
+      status: "proved, a counterexample"
+      note: "with rectified linear units, some bound on the graphs is needed (E4 in the report)"
+    - source: "Section 4.2, GIN generalizes the WL test and the WL subtree kernel"
+      lean: "GinChallenge.gin_kernel"
+      module: "Gin.Challenge"
+      status: "proved, for one-hot features and graphs with bounded degrees"
+      note: "GIN tells apart exactly the graphs that the test tells apart, and the kernel is the inner product of the embeddings"
+    - source: "Lemma 7"
+      lean: "GinChallenge.lemma7"
+      module: "Gin.Challenge"
+      status: "proved"
+      note: "two multisets that no perceptron with one layer and no bias distinguishes"
+    - source: "Section 5, perceptrons with one layer"
+      lean: "GinChallenge.perceptron_less_powerful"
+      module: "Gin.Challenge"
+      status: "proved"
+      note: "two graphs that the test tells apart and no network with such perceptrons does"
+    - source: "Section 5.2, unlabeled graphs"
+      lean: "GinChallenge.mean_max_unlabeled"
+      module: "Gin.Challenge"
+      status: "proved, for graphs without isolated nodes"
+      note: "networks that aggregate by means or maxima give one feature to all the nodes (E5 in the report)"
+    - source: "Section 5, mean and max-pooling"
+      lean: "GinChallenge.mean_max_less_powerful"
+      module: "Gin.Challenge"
+      status: "proved"
+      note: "two graphs that the test tells apart and no such network does, Eq. (2.3) included"
+    - source: "Corollary 8"
+      lean: "GinChallenge.corollary8"
+      module: "Gin.Challenge"
+      status: "proved, with a rational factor"
+      note: "the mean determines the distribution of a multiset (E7 and E8 in the report)"
+    - source: "Corollary 8, the integer factor"
+      lean: "GinChallenge.corollary8_integer"
+      module: "Gin.Challenge"
+      status: "proved, a counterexample"
+      note: "two multisets with the same distribution, neither a repetition of the other (E7 in the report)"
+    - source: "Corollary 9"
+      lean: "GinChallenge.corollary9"
+      module: "Gin.Challenge"
+      status: "proved"
+      note: "the maximum determines the underlying set"
+    - source: "Section 7, footnote on GIN-0"
+      lean: "GinChallenge.gin_zero_less_powerful"
+      module: "Gin.Challenge"
+      status: "proved"
+      note: "two graphs that some GIN tells apart and no GIN with epsilon = 0 does (E9 in the report)"
+
+acknowledgements: >-
+  Mathlib (multisets, simple graphs, matrices, irrational numbers, prime numbers and their logarithms). The
+  formalization of Kipf and Welling (2017), lean4-gcn. NetworkScience and NetSciRepresentationLearning, the libraries
+  of the collection.
