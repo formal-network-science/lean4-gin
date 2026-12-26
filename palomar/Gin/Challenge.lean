@@ -12,8 +12,9 @@ K. Xu, W. Hu, J. Leskovec, S. Jegelka, *How Powerful are Graph Neural Networks?*
 <https://arxiv.org/abs/1810.00826>.
 
 The paper compares graph neural networks (GNN) with the Weisfeiler–Lehman (WL) test of graph isomorphism.
-The theorems below are its numbered results and the claims of its text that make up its main
-conclusions, with `sorry` proofs. The numbers are the paper's.
+The theorems below are its numbered results, the claims of its text that make up its main conclusions, and
+some facts about them that the paper does not state, among them two counterexamples. They have `sorry`
+proofs. The numbers are the paper's.
 
 * A graph is a simple graph on a finite set of nodes `V`, with a feature for each node. A neighborhood is
   a multiset (`nbhd`), and may be empty. A GNN is a sequence of functions `AGGREGATE` and `COMBINE` with
@@ -29,10 +30,11 @@ conclusions, with `sorry` proofs. The numbers are the paper's.
 * `lemma5` and `corollary6`: universal functions of multisets, and of a feature and a multiset, of at most
   `B` elements.
 * `gin_power`, `gin_maximally_powerful` and `gin_kernel`: the Graph Isomorphism Network generalizes the WL
-  test and the WL subtree kernel, and no GNN is more powerful. The perceptrons are exact, not approximate, so
-  the features of the nodes have finitely many values, as one-hot encodings do, and the graphs have at most
-  `B` nodes. The paper does not state these two conditions, and `gin_not_all_sizes` shows that the bound is
-  needed. The embedding is the concatenation of the sums over the layers `0, …, K`.
+  test and the WL subtree kernel, and no GNN is more powerful. The perceptrons are exact, not approximate,
+  so the features of the nodes have finitely many values, as the one-hot encodings of Section 4.1 do, and
+  the graphs are bounded, as the multisets of Corollary 6 are: at most `B` nodes, for networks with one
+  hidden feature for each node, or degrees at most `B`, in `gin_kernel`. `gin_not_all_graphs` shows that
+  some bound is needed. The embedding is the concatenation of the sums over the layers `0, …, K`.
 * `lemma7` and `perceptron_less_powerful`: perceptrons with one layer and no bias.
 * `mean_max_unlabeled` and `mean_max_less_powerful`: networks that aggregate by means or by maxima. In the
   first, no node is isolated, since the mean and the maximum of an empty multiset are not defined.
@@ -273,8 +275,8 @@ theorem wl_hash {𝒳 : Type} (T T' : WLTest 𝒳) (k : ℕ) (G₁ : SimpleGraph
   sorry
 
 /-- **Section 4, the number of iterations.** On graphs with at most `B` nodes, the Weisfeiler–Lehman
-test makes its decision within `2 B` iterations. The paper says "with sufficient iterations", without a
-number. -/
+test makes its decision within `2 B` iterations. In Theorem 3 the paper asks for "a sufficient number of GNN
+layers", without a number. -/
 theorem wl_iterations {𝒳 : Type} (T : WLTest 𝒳) {B : ℕ} (h₁ : Fintype.card V₁ ≤ B)
     (h₂ : Fintype.card V₂ ≤ B) (G₁ : SimpleGraph V₁) (x₁ : V₁ → 𝒳) (G₂ : SimpleGraph V₂)
     (x₂ : V₂ → 𝒳) (h : ∃ k, T.DecidesAt k G₁ x₁ G₂ x₂) :
@@ -370,11 +372,11 @@ theorem gin_maximally_powerful {m : ℕ} (B : ℕ) {ε : ℕ → ℝ} (hε : ∀
             ginEmbed ε mlp K G₂ (fun v => oneHot (x₂ v)) := by
   sorry
 
-/-- **Section 4.2, the size of the graphs.** For every GIN whose perceptrons have rectified linear units,
-whatever their size, and for every number of layers, there are two graphs, with one feature at all the nodes,
-that the network maps to the same embedding and that the Weisfeiler–Lehman test tells apart at the first
-iteration. The bound `B` in `gin_power` is needed. -/
-theorem gin_not_all_sizes {d : ℕ → ℕ} (ε : ℕ → ℝ)
+/-- **Section 4.2, no GIN for all graphs.** For every GIN whose perceptrons have rectified linear units,
+whatever their size, and for every number of layers, there are two graphs, with one feature at all the
+nodes, that the network maps to the same embedding and that the Weisfeiler–Lehman test tells apart at the
+first iteration. Without any bound on the graphs, `gin_power` and `gin_kernel` are false. -/
+theorem gin_not_all_graphs {d : ℕ → ℕ} (ε : ℕ → ℝ)
     {mlp : ∀ k, (Fin (d k) → ℝ) → Fin (d (k + 1)) → ℝ} (hmlp : ∀ k, IsMLP (mlp k)) (a : Fin (d 0) → ℝ)
     (K : ℕ) :
     ∃ (V₁ V₂ : Type) (_ : Fintype V₁) (_ : Fintype V₂) (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂),
@@ -382,15 +384,19 @@ theorem gin_not_all_sizes {d : ℕ → ℕ} (ε : ℕ → ℝ)
       ginEmbed ε mlp K G₁ (fun _ => a) = ginEmbed ε mlp K G₂ fun _ => a := by
   sorry
 
-/-- **Section 4.2, the subtree kernel.** With the same inputs as in `gin_power`, there are perceptrons
-such that the inner product of the embeddings of two graphs by GIN is the Weisfeiler–Lehman subtree
+/-- **Section 4.2, the test and the subtree kernel.** With the same inputs as in `gin_power`, there are
+perceptrons such that, for all graphs with degrees at most `B` and any number of nodes, GIN maps two
+graphs to different embeddings if and only if the Weisfeiler–Lehman test decides within `K` iterations
+that they are not isomorphic, and the inner product of their embeddings is the Weisfeiler–Lehman subtree
 kernel. -/
 theorem gin_kernel {m : ℕ} (T : WLTest (Fin m)) (B : ℕ) {ε : ℕ → ℝ} (hε : ∀ k, Irrational (ε k)) :
     ∃ (d : ℕ → ℕ) (mlp : ∀ k, (Fin (width m d k) → ℝ) → Fin (width m d (k + 1)) → ℝ),
       (∀ k, IsTwoLayerMLP (mlp k)) ∧
       ∀ {V₁ V₂ : Type} [Fintype V₁] [Fintype V₂] (G₁ : SimpleGraph V₁) (x₁ : V₁ → Fin m)
         (G₂ : SimpleGraph V₂) (x₂ : V₂ → Fin m) (K : ℕ),
-        Fintype.card V₁ ≤ B → Fintype.card V₂ ≤ B →
+        (∀ v, (G₁.neighborSet v).ncard ≤ B) → (∀ v, (G₂.neighborSet v).ncard ≤ B) →
+        (ginEmbed ε mlp K G₁ (fun v => oneHot (x₁ v)) ≠
+            ginEmbed ε mlp K G₂ (fun v => oneHot (x₂ v)) ↔ ∃ k ≤ K, T.DecidesAt k G₁ x₁ G₂ x₂) ∧
         ∑ k, ginEmbed ε mlp K G₁ (fun v => oneHot (x₁ v)) k ⬝ᵥ
             ginEmbed ε mlp K G₂ (fun v => oneHot (x₂ v)) k = T.kernel K G₁ x₁ G₂ x₂ := by
   sorry
@@ -407,11 +413,12 @@ theorem lemma7 (m : ℕ) : ∃ X₁ X₂ : Multiset (Fin m → ℝ), X₁ ≠ X�
       sumPool (fun x => relu (W *ᵥ x)) X₁ = sumPool (fun x => relu (W *ᵥ x)) X₂ := by
   sorry
 
-/-- **Section 5.1, less powerful than the test.** There are two graphs, whose nodes have the features `y`
+/-- **Section 5, less powerful than the test.** There are two graphs, whose nodes have the features `y`
 and `2 y`, that the Weisfeiler–Lehman test tells apart when `y ≠ 0`, and that no network with perceptrons
-with one layer in the place of the multi-layer perceptrons of GIN tells apart, whatever `ε`, the weights, the
-number of layers and the readout. -/
+with one layer and no bias in the place of the multi-layer perceptrons of GIN tells apart, whatever `ε`,
+the weights, the number of layers and the readout. -/
 theorem perceptron_less_powerful : ∃ (V : Type) (_ : Fintype V) (G₁ G₂ : SimpleGraph V) (t : V → ℕ),
+    (∀ v, t v = 1 ∨ t v = 2) ∧
     (∀ {m : ℕ} (y : Fin m → ℝ), y ≠ 0 → ∀ T : WLTest (Fin m → ℝ),
       T.DecidesAt 1 G₁ (fun v => (t v : ℝ) • y) G₂ fun v => (t v : ℝ) • y) ∧
     ∀ {d : ℕ → ℕ} (ε : ℕ → ℝ) (W : ∀ k, Matrix (Fin (d (k + 1))) (Fin (d k)) ℝ) (y : Fin (d 0) → ℝ)

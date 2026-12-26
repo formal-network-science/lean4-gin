@@ -107,18 +107,20 @@ theorem feature_factor {G : SimpleGraph (Fin 8)} [DecidableRel G.Adj]
         push_cast; ring,
       ← smul_smul, mulVec_smul, relu_smul (Nat.cast_nonneg _)]
 
-/-- **Section 5.1, less powerful than the test** (`gin:perceptron-less-powerful`). There are two graphs,
+/-- **Section 5, less powerful than the test** (`gin:perceptron-less-powerful`). There are two graphs,
 whose nodes have the features `y` and `2 y`, that the Weisfeiler–Lehman test tells apart at the first
-iteration when `y ≠ 0`, and that no network with perceptrons with one layer in the place of the
+iteration when `y ≠ 0`, and that no network with perceptrons with one layer and no bias in the place of the
 multi-layer perceptrons of GIN tells apart, whatever `ε`, the weights, the number of layers and the
 readout. The paper shows the loss for multisets, in Lemma 7. -/
 theorem perceptron_less_powerful : ∃ (V : Type) (_ : Fintype V) (G₁ G₂ : SimpleGraph V) (t : V → ℕ),
+    (∀ v, t v = 1 ∨ t v = 2) ∧
     (∀ {m : ℕ} (y : Fin m → ℝ), y ≠ 0 → ∀ T : WLTest (Fin m → ℝ),
       T.DecidesAt 1 G₁ (fun v => (t v : ℝ) • y) G₂ fun v => (t v : ℝ) • y) ∧
     ∀ {d : ℕ → ℕ} (ε : ℕ → ℝ) (W : ∀ k, Matrix (Fin (d (k + 1))) (Fin (d k)) ℝ) (y : Fin (d 0) → ℝ)
       (K : ℕ), nodes ((gin ε fun k x => relu (W k *ᵥ x)).feature G₁ (fun v => (t v : ℝ) • y) K) =
         nodes ((gin ε fun k x => relu (W k *ᵥ x)).feature G₂ (fun v => (t v : ℝ) • y) K) := by
-  refine ⟨Fin 8, inferInstance, broom, starTriangle, factor, fun y hy T hT => ?_, fun ε W y K => ?_⟩
+  refine ⟨Fin 8, inferInstance, broom, starTriangle, factor, by decide, fun y hy T hT => ?_,
+    fun ε W y K => ?_⟩
   · have h1 : T.label starTriangle (fun v => (factor v : ℝ) • y) 1 4 ∈
         nodes (T.label broom (fun v => (factor v : ℝ) • y) 1) := hT ▸ mem_nodes.mpr ⟨4, rfl⟩
     obtain ⟨u, hu⟩ := mem_nodes.mp h1

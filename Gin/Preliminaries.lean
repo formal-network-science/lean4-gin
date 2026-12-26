@@ -58,6 +58,19 @@ theorem nbhd_eq (G : SimpleGraph V) [DecidableRel G.Adj] (h : V → α) (v : V) 
   ext u
   simp
 
+/-- The neighborhood of a node has as many elements as the node has neighbors. -/
+theorem card_nbhd (G : SimpleGraph V) (h : V → α) (v : V) :
+    (nbhd G h v).card = (G.neighborSet v).ncard := by
+  classical
+  rw [nbhd_eq, Multiset.card_map, Finset.card_val, ← Set.ncard_coe_finset]
+  congr 1
+  ext u
+  simp
+
+theorem ncard_neighborSet_le (G : SimpleGraph V) (v : V) :
+    (G.neighborSet v).ncard ≤ Fintype.card V :=
+  (card_nbhd G id v).symm.trans_le (card_nbhd_le G id v)
+
 theorem sum_nbhd [AddCommMonoid α] (G : SimpleGraph V) [DecidableRel G.Adj] (h : V → α) (v : V) :
     (nbhd G h v).sum = ∑ u with G.Adj v u, h u := by
   rw [nbhd_eq]

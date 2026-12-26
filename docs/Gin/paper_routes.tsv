@@ -1,8 +1,8 @@
 # label	environment	proved	cited statements
 # Xu, Hu, Leskovec, Jegelka 2019. The rows of the numbered results come from the theorem environments of
 # the TeX source, and their citations from the proofs in its appendix. The other rows are the figures, under
-# their TeX labels, and the claims of the text, under labels of the formalization (gin:...), in the order of
-# the paper, written by hand from the TeX source. A claim has proved = 1 when the paper says from what it
+# their TeX labels, and the claims of the text and some facts about them that the paper does not state, under labels
+# of the formalization (gin:...), in the order of the paper, written by hand from the TeX source. A claim has proved = 1 when the paper says from what it
 # follows, and the row then has the labels it follows from.
 #
 # Section 2
@@ -11,7 +11,7 @@ gin:k-hop	claim	0
 gin:hash	claim	0
 gin:sound	claim	0
 gin:subtrees	claim	0
-# "the counts of different rooted subtrees in the graph": from the labels as subtrees.
+# the "counts of different rooted subtrees in the graph": from the labels as subtrees.
 gin:kernel-subtrees	claim	1	gin:subtrees
 #
 # Section 3
@@ -21,7 +21,7 @@ def:multiset	definition	0
 gin:maximal	claim	1	gin:subtrees
 # "a maximally powerful GNN would never map two different neighborhoods [...] to the same representation. This
 # means its aggregation scheme must be injective." It follows from the definition of the subtrees.
-gin:injective-layers	claim	1	gin:subtrees
+gin:injective-layers	claim	1
 gin:must-be-injective	claim	1
 #
 # Section 4
@@ -53,22 +53,23 @@ gin:relu-limit	claim	0
 gin:mlp-composition	claim	0
 gin:one-hot	claim	0
 gin:one-hot-pair	claim	1	gin:one-hot
-# Equation (4.1), GIN: one perceptron computes the composition of the functions of two layers.
-gin:universal	claim	1	gin:interpolation
+# Equation (4.1), GIN: "MLPs can represent the composition of functions", so that one perceptron computes the
+# functions of two layers.
+gin:universal	claim	1	gin:interpolation,gin:mlp-composition
 gin:conditions	claim	0
 gin:layers	claim	1	theorem:countability,lemma:gin-wl,gin:one-hot-pair,gin:universal
 #
 # Section 4.2
 # "By Theorem 3 and Corollary 6, [...] it provably generalizes the WL test and the WL subtree kernel". The
 # perceptrons and the one-hot encodings are those of Section 4.1, and the countability of the features is
-# Lemma 4.
+# Lemma 4. "Generalizes" has two directions, and Lemma 2 is the one that GIN tells apart no more than the test.
 gin:power	claim	1	theorem:upper,theorem:condition,theorem:countability,lemma:gin-wl,gin:one-hot-pair,gin:universal
 # "This model generalizes the WL test and hence achieves maximum discriminative power among GNNs."
 gin:maximal-power	claim	1	theorem:upper,gin:power
 # Equation (4.2) reads all the layers, and Lemma 2 is applied to each.
 gin:readout-upper	claim	1	theorem:upper
-gin:size-bound	claim	0
-gin:kernel	claim	1	theorem:condition,lemma:gin-wl,gin:one-hot-pair,gin:universal
+gin:all-graphs	claim	0
+gin:kernel	claim	1	theorem:upper,theorem:condition,lemma:gin-wl,gin:one-hot-pair,gin:universal
 #
 # Section 5.1
 theorem:mlp	lemma	1
@@ -80,7 +81,7 @@ gin:perceptron-less-powerful	claim	0
 fig:ranking	figure	0
 gin:ranking	claim	1	fig:ranking
 gin:ranking-strict	claim	1	fig:ranking,gin:mean-copies,gin:max-neither
-fig:all-same	figure	1	gin:unlabeled
+fig:all-same	figure	1
 # "The same argument can be applied to any unlabeled graph."
 gin:unlabeled	claim	1	gin:mean-distribution,gin:max-set
 gin:graphsage	claim	1	gin:unlabeled
@@ -109,7 +110,7 @@ gin:max-neither	claim	1	gin:max-set
 theorem:max-pooling	corollary	1	gin:max-set
 #
 # Section 7
-gin:gin-zero	claim	1	gin:power
+gin:gin-zero	claim	0
 # "Mean-aggregation GNNs, however, fail to capture any structures of the unlabeled graphs (as predicted in
 # Section 5.2)". The mean as readout does not see the number of nodes.
 gin:mean-readout	claim	1	gin:unlabeled,gin:closed-unlabeled,gin:mean-copies

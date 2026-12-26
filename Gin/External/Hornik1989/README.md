@@ -25,6 +25,6 @@ Section 4.1 of the paper models the functions `f` and `φ` of Corollary 6 by mul
 "thanks to the universal approximation theorem (Hornik et al., 1989; Hornik, 1991)". The density theorems
 of these two works give an approximation of a continuous function on a compact set, and the paper needs
 functions that keep multisets apart. Theorem 2.5 of the first work gives them on finite sets, which are the
-sets that occur for graphs of bounded size. The rectified linear unit is not a squashing function, and the
+sets that occur for graphs with bounded degrees. The rectified linear unit is not a squashing function, and the
 difference `ReLU(t) - ReLU(t - 1)` of two of them is one (`Gin.isSquashing_ramp`), which gives
 `Gin.exists_isTwoLayerMLP_eqOn`.

@@ -12,7 +12,7 @@
     "GinChallenge.corollary6",
     "GinChallenge.gin_power",
     "GinChallenge.gin_maximally_powerful",
-    "GinChallenge.gin_not_all_sizes",
+    "GinChallenge.gin_not_all_graphs",
     "GinChallenge.gin_kernel",
     "GinChallenge.lemma7",
     "GinChallenge.perceptron_less_powerful",

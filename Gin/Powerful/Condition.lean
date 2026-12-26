@@ -247,7 +247,8 @@ section Iterations
 variable {V₁ : Type v} {V₂ : Type w} [Fintype V₁] [Fintype V₂] {𝒳 : Type u}
 
 /-- **Section 4, the number of iterations** (`gin:iterations`). The Weisfeiler–Lehman test makes its
-decision within `|V₁| + |V₂|` iterations. The paper says "with sufficient iterations", without a number.
+decision within `|V₁| + |V₂|` iterations. In Theorem 3 the paper asks for "a sufficient number of GNN
+layers", without a number.
 An iteration that splits no class of nodes with the same label is followed by no other split, and there
 are at most as many classes as nodes. -/
 theorem exists_decidesAt_le (T : WLTest 𝒳) (G₁ : SimpleGraph V₁) (x₁ : V₁ → 𝒳)

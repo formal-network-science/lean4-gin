@@ -49,13 +49,14 @@ variable {H : ℕ → Type u} {d : ℕ → ℕ} {ε : ℕ → ℝ} {B : ℕ}
 /-- **Section 4.1, GIN computes every graph neural network** (`gin:universal`). Let the features of a
 network, which start in a finite set, have codes such that `(1 + ε) c + ∑ x ∈ X, x` determines the pair of
 the codes of a feature and of a multiset of features of at most `B` nodes. Then GIN, with multi-layer
-perceptrons with two layers, computes the codes of the features of this network on all the graphs with at
-most `B` nodes. -/
+perceptrons with two layers, computes the codes of the features of this network on all the graphs with
+degrees at most `B`. -/
 theorem exists_gin_feature_eq [Finite (H 0)] (N : GNN H) (E : ∀ k, H k → Fin (d k) → ℝ)
     (hE : ∀ k, Set.InjOn (fun p : H k × Multiset (H k) => (1 + ε k) • E k p.1 + sumPool (E k) p.2)
       (boundedPairs (N.space B k) B)) :
     ∃ mlp : ∀ k, (Fin (d k) → ℝ) → Fin (d (k + 1)) → ℝ, (∀ k, IsTwoLayerMLP (mlp k)) ∧
-      ∀ {V : Type v} [Fintype V] (G : SimpleGraph V) (x : V → H 0), Fintype.card V ≤ B →
+      ∀ {V : Type v} [Fintype V] (G : SimpleGraph V) (x : V → H 0),
+        (∀ v, (G.neighborSet v).ncard ≤ B) →
         ∀ k v, (gin ε mlp).feature G (fun v => E 0 (x v)) k v = E k (N.feature G x k v) := by
   -- One perceptron computes `E (k + 1) ∘ φ` for the function `φ` of the layer.
   have key : ∀ k, ∃ F : (Fin (d k) → ℝ) → Fin (d (k + 1)) → ℝ, IsTwoLayerMLP F ∧
@@ -68,7 +69,7 @@ theorem exists_gin_feature_eq [Finite (H 0)] (N : GNN H) (E : ∀ k, H k → Fin
         fun p => (1 + ε k) • E k p.1 + sumPool (E k) p.2) φ
     exact ⟨F, hF, fun p hp => (h _ ⟨p, hp, rfl⟩).trans (hφ p hp).symm⟩
   choose mlp hmlp h using key
-  refine ⟨mlp, hmlp, fun {V} _ G x hV k => ?_⟩
+  refine ⟨mlp, hmlp, fun {V} _ G x hG k => ?_⟩
   induction k with
   | zero => exact fun _ => rfl
   | succ k ih =>
@@ -78,9 +79,9 @@ theorem exists_gin_feature_eq [Finite (H 0)] (N : GNN H) (E : ∀ k, H k → Fin
       rw [show (gin ε mlp).feature G (fun v => E 0 (x v)) k = E k ∘ N.feature G x k from funext ih]
       exact (Multiset.map_map _ _ _).symm
     have h2 := h k (N.feature G x k v, nbhd G (N.feature G x k) v)
-      ⟨feature_mem_space N hV G x k v, fun a ha => by
+      ⟨feature_mem_space N hG x k v, fun a ha => by
         obtain ⟨u, -, rfl⟩ := mem_nbhd.mp ha
-        exact feature_mem_space N hV G x k u, (card_nbhd_le _ _ _).trans hV⟩
+        exact feature_mem_space N hG x k u, (card_nbhd _ _ _).trans_le (hG v)⟩
     refine Eq.trans ?_ h2
     change mlp k ((1 + ε k) • (gin ε mlp).feature G (fun v => E 0 (x v)) k v +
       (nbhd G ((gin ε mlp).feature G (fun v => E 0 (x v)) k) v).sum) = _
@@ -105,25 +106,27 @@ theorem ginEmbed_eq_sumPool {V : Type v} [Fintype V] {H : ℕ → Type u} {d : �
 instance finite_canonicalLabel_zero (𝒳 : Type u) [Finite 𝒳] :
     Finite (WLTest.canonicalLabel 𝒳 0) := ‹Finite 𝒳›
 
-/-- Two graphs have the same sum of the codes exactly when the test does not tell them apart. -/
+/-- When the sums of the codes tell apart the multisets of a set `𝒮`, two graphs with multisets of
+features in `𝒮` have the same sum of the codes exactly when the test does not tell them apart. -/
 theorem embed_ne_iff_decidesAt {V₁ V₂ : Type v} [Fintype V₁] [Fintype V₂] {n : ℕ} {𝒳 : Type}
     [Countable 𝒳] (T : WLTest 𝒳) {k : ℕ} {e : WLTest.canonicalLabel 𝒳 k → Fin n → ℝ}
-    (he : Set.InjOn (sumPool e)
-      {X | (∀ x ∈ X, x ∈ (injectiveGNN 𝒳).space B k) ∧ X.card ≤ B})
+    {𝒮 : Set (Multiset (WLTest.canonicalLabel 𝒳 k))} (he : Set.InjOn (sumPool e) 𝒮)
     {G₁ : SimpleGraph V₁} {x₁ : V₁ → 𝒳} {G₂ : SimpleGraph V₂} {x₂ : V₂ → 𝒳}
-    (h₁ : Fintype.card V₁ ≤ B) (h₂ : Fintype.card V₂ ≤ B) :
+    (h₁ : nodes ((injectiveGNN 𝒳).feature G₁ x₁ k) ∈ 𝒮)
+    (h₂ : nodes ((injectiveGNN 𝒳).feature G₂ x₂ k) ∈ 𝒮) :
     (injectiveGNN 𝒳).embed (sumPool e) G₁ x₁ ≠ (injectiveGNN 𝒳).embed (sumPool e) G₂ x₂ ↔
       T.DecidesAt k G₁ x₁ G₂ x₂ := by
   refine ⟨lemma2 T (injectiveGNN 𝒳) (sumPool e), fun h heq => ?_⟩
   obtain ⟨readout, hr⟩ := exists_injective_readout 𝒳 k Nat.one_pos
   refine theorem3 T (injectiveGNN 𝒳) (injectiveGNN_aggregate 𝒳) (injectiveGNN_combine 𝒳) le_rfl
-    readout hr h (congrArg readout (he ?_ ?_ heq))
-  · exact ⟨fun a ha => by
-      obtain ⟨u, rfl⟩ := mem_nodes.mp ha
-      exact feature_mem_space (injectiveGNN 𝒳) h₁ G₁ x₁ k u, (card_nodes _).trans_le h₁⟩
-  · exact ⟨fun a ha => by
-      obtain ⟨u, rfl⟩ := mem_nodes.mp ha
-      exact feature_mem_space (injectiveGNN 𝒳) h₂ G₂ x₂ k u, (card_nodes _).trans_le h₂⟩
+    readout hr h (congrArg readout (he h₁ h₂ heq))
+
+/-- The features of the nodes of a graph with degrees at most `B` are in the space of the features. -/
+theorem mem_space_of_mem_nodes {V : Type v} [Fintype V] {H : ℕ → Type u} (N : GNN H) {G : SimpleGraph V}
+    (hG : ∀ v, (G.neighborSet v).ncard ≤ B) (x : V → H 0) (k : ℕ) :
+    ∀ a ∈ nodes (N.feature G x k), a ∈ N.space B k := fun a ha => by
+  obtain ⟨u, rfl⟩ := mem_nodes.mp ha
+  exact feature_mem_space N hG x k u
 
 /-- The perceptrons of `gin_power`, with the codes of the features of the injective network that they
 compute: the one-hot encodings of the input, then the function `f` of Corollary 6 on the space of the
@@ -134,7 +137,8 @@ theorem exists_gin_codes (m B : ℕ) (hε : ∀ k, Irrational (ε k)) :
       (∀ k, IsTwoLayerMLP (mlp k)) ∧
       (∀ k, Set.InjOn (fun p : _ × Multiset (WLTest.canonicalLabel (Fin m) k) =>
         (1 + ε k) • E k p.1 + sumPool (E k) p.2) (boundedPairs ((injectiveGNN (Fin m)).space B k) B)) ∧
-      ∀ {V : Type v} [Fintype V] (G : SimpleGraph V) (x : V → Fin m), Fintype.card V ≤ B →
+      ∀ {V : Type v} [Fintype V] (G : SimpleGraph V) (x : V → Fin m),
+        (∀ v, (G.neighborSet v).ncard ≤ B) →
         ∀ k v, (gin ε mlp).feature G (fun v => oneHot (x v)) k v =
           E k ((injectiveGNN (Fin m)).feature G x k v) := by
   choose f hf using fun k =>
@@ -159,9 +163,12 @@ Departure from the paper: it says that GIN satisfies the conditions of Theorem 3
 injective on all multisets (`gin_aggregate_not_injective`). Theorem 3 is applied to a network with
 injective functions, whose features GIN encodes on the graphs with at most `B` nodes, by Corollary 6. The
 perceptrons take the exact values of the functions of Corollary 6 at finitely many points
-(`exists_isTwoLayerMLP_eqOn`), where the paper cites the universal approximation theorem. The conditions
-that the paper leaves out are the finitely many values of the input features and the bound `B`
-(`gin_not_all_sizes`). -/
+(`exists_isTwoLayerMLP_eqOn`), where the paper cites the universal approximation theorem.
+
+The paper has one-hot encodings of the input in Section 4.1, and multisets of bounded size in Corollary 6.
+With sums over the neighbors and over the nodes, both the degrees and the number of nodes are bounded
+here. A bound on the degrees is enough for perceptrons with more outputs (`gin_kernel`), and without any
+bound the statement is false (`gin_not_all_graphs`). -/
 theorem gin_power (T : WLTest (Fin m)) (B : ℕ) (hε : ∀ k, Irrational (ε k)) :
     ∃ mlp : ∀ k, (Fin (width m (fun _ => 1) k) → ℝ) → Fin (width m (fun _ => 1) (k + 1)) → ℝ,
       (∀ k, IsTwoLayerMLP (mlp k)) ∧
@@ -176,8 +183,12 @@ theorem gin_power (T : WLTest (Fin m)) (B : ℕ) (hε : ∀ k, Irrational (ε k)
   refine ⟨mlp, hmlp, fun {V₁ V₂} _ _ G₁ x₁ G₂ x₂ K h₁ h₂ => ?_⟩
   have key : ∀ k : Fin (K + 1), ginEmbed ε mlp K G₁ (fun v => oneHot (x₁ v)) k ≠
       ginEmbed ε mlp K G₂ (fun v => oneHot (x₂ v)) k ↔ T.DecidesAt k G₁ x₁ G₂ x₂ := fun k => by
-    rw [ginEmbed_eq_sumPool (h G₁ x₁ h₁) K k, ginEmbed_eq_sumPool (h G₂ x₂ h₂) K k]
-    exact embed_ne_iff_decidesAt T (injOn_sumPool_of_pair (hE k)) h₁ h₂
+    have hd₁ : ∀ v, (G₁.neighborSet v).ncard ≤ B := fun v => (ncard_neighborSet_le G₁ v).trans h₁
+    have hd₂ : ∀ v, (G₂.neighborSet v).ncard ≤ B := fun v => (ncard_neighborSet_le G₂ v).trans h₂
+    rw [ginEmbed_eq_sumPool (h G₁ x₁ hd₁) K k, ginEmbed_eq_sumPool (h G₂ x₂ hd₂) K k]
+    exact embed_ne_iff_decidesAt T (injOn_sumPool_of_pair (hE k))
+      ⟨mem_space_of_mem_nodes N hd₁ x₁ k, (card_nodes _).trans_le h₁⟩
+      ⟨mem_space_of_mem_nodes N hd₂ x₂ k, (card_nodes _).trans_le h₂⟩
   rw [Function.ne_iff]
   exact ⟨fun ⟨k, hk⟩ => ⟨k, Nat.lt_succ_iff.mp k.2, (key k).mp hk⟩,
     fun ⟨k, hk, hd⟩ => ⟨⟨k, Nat.lt_succ_iff.mpr hk⟩, (key ⟨k, _⟩).mpr hd⟩⟩
@@ -185,7 +196,7 @@ theorem gin_power (T : WLTest (Fin m)) (B : ℕ) (hε : ∀ k, Irrational (ε k)
 /-- **Section 4.1, GIN and the conditions of Theorem 3** (`gin:conditions`). The paper says that GIN
 "provably satisfies the conditions in Theorem 3", and as printed this is false: the sum of a multiset is
 not injective, whatever `ε` and the perceptrons, since `∅` and `{0}` have the same sum. What is injective
-is a whole layer, on the pairs that occur in graphs of bounded size (`gin_feature_eq_iff`). -/
+is a whole layer, on the pairs that occur in graphs of bounded degree (`gin_feature_eq_iff`). -/
 theorem gin_aggregate_not_injective {d : ℕ → ℕ} (ε : ℕ → ℝ)
     (mlp : ∀ k, (Fin (d k) → ℝ) → Fin (d (k + 1)) → ℝ) (k : ℕ) :
     ¬ Function.Injective ((gin ε mlp).aggregate k) := fun h => by
@@ -194,15 +205,16 @@ theorem gin_aggregate_not_injective {d : ℕ → ℕ} (ε : ℕ → ℝ)
   simpa using congrArg Multiset.card h1
 
 /-- **Section 4.1, the layers of GIN are injective** (`gin:layers`). With one-hot encodings of `m` values
-and irrational `ε^(k)`, there are perceptrons such that GIN maps two nodes of graphs with at most `B`
-nodes to the same feature if and only if they have the same Weisfeiler–Lehman label, after any number of
-layers. By `maximal_iff_injective`, this says that each layer is injective on the pairs that occur in
-these graphs. -/
+and irrational `ε^(k)`, there are perceptrons such that GIN maps two nodes of graphs with degrees at most
+`B` to the same feature if and only if they have the same Weisfeiler–Lehman label, after any number of
+layers. By the argument of `maximal_iff_injective`, this says that each layer is injective on the pairs that
+occur in these graphs. -/
 theorem gin_feature_eq_iff (T : WLTest (Fin m)) (B : ℕ) (hε : ∀ k, Irrational (ε k)) :
     ∃ mlp : ∀ k, (Fin (width m (fun _ => 1) k) → ℝ) → Fin (width m (fun _ => 1) (k + 1)) → ℝ,
       (∀ k, IsTwoLayerMLP (mlp k)) ∧
       ∀ {V₁ V₂ : Type v} [Fintype V₁] [Fintype V₂] (G₁ : SimpleGraph V₁) (x₁ : V₁ → Fin m)
-        (G₂ : SimpleGraph V₂) (x₂ : V₂ → Fin m), Fintype.card V₁ ≤ B → Fintype.card V₂ ≤ B →
+        (G₂ : SimpleGraph V₂) (x₂ : V₂ → Fin m),
+        (∀ v, (G₁.neighborSet v).ncard ≤ B) → (∀ v, (G₂.neighborSet v).ncard ≤ B) →
         ∀ (k : ℕ) (v₁ : V₁) (v₂ : V₂),
           (gin ε mlp).feature G₁ (fun v => oneHot (x₁ v)) k v₁ =
               (gin ε mlp).feature G₂ (fun v => oneHot (x₂ v)) k v₂ ↔
@@ -215,9 +227,9 @@ theorem gin_feature_eq_iff (T : WLTest (Fin m)) (B : ℕ) (hε : ∀ k, Irration
     (feature_eq_iff_label_eq T (injectiveGNN_aggregate _) (injectiveGNN_combine _) k v₁ v₂)
   exact congrArg Prod.fst (hE k
     (show (N.feature G₁ x₁ k v₁, 0) ∈ boundedPairs (N.space B k) B from
-      ⟨feature_mem_space N h₁ G₁ x₁ k v₁, by simp, by simp⟩)
+      ⟨feature_mem_space N h₁ x₁ k v₁, by simp, by simp⟩)
     (show (N.feature G₂ x₂ k v₂, 0) ∈ boundedPairs (N.space B k) B from
-      ⟨feature_mem_space N h₂ G₂ x₂ k v₂, by simp, by simp⟩)
+      ⟨feature_mem_space N h₂ x₂ k v₂, by simp, by simp⟩)
     (congrArg (fun y => (1 + ε k) • y + sumPool (E k) 0) he))
 
 /-- **Section 4.2, the upper bound for GIN** (`gin:readout-upper`). Lemma 2 for the readout of Equation
@@ -287,9 +299,11 @@ theorem sum_oneHot_dotProduct {V₁ : Type v} {V₂ : Type w} [Fintype V₁] [Fi
   refine Finset.sum_congr rfl fun w _ => ?_
   rw [oneHot, single_dotProduct, one_mul, oneHot, Pi.single_apply]
 
-/-- **Section 4.2, the subtree kernel** (`gin:kernel`). With the same inputs as in `gin_power`, there are
-perceptrons such that the inner product of the embeddings of two graphs by GIN is the Weisfeiler–Lehman
-subtree kernel.
+/-- **Section 4.2, the test and the subtree kernel** (`gin:kernel`). With the same inputs as in
+`gin_power`, there are perceptrons such that, for all graphs with degrees at most `B` and any number of
+nodes, GIN maps two graphs to different embeddings if and only if the Weisfeiler–Lehman test decides
+within `K` iterations that they are not isomorphic, and the inner product of their embeddings is the
+Weisfeiler–Lehman subtree kernel.
 
 Departure from the paper: it derives the claim from Theorem 3 and Corollary 6. The codes `N^(-Z x)` of
 Corollary 6 tell the labels apart, but the inner product counts the pairs of equal labels only when the
@@ -300,7 +314,9 @@ theorem gin_kernel (T : WLTest (Fin m)) (B : ℕ) (hε : ∀ k, Irrational (ε k
       (∀ k, IsTwoLayerMLP (mlp k)) ∧
       ∀ {V₁ V₂ : Type v} [Fintype V₁] [Fintype V₂] (G₁ : SimpleGraph V₁) (x₁ : V₁ → Fin m)
         (G₂ : SimpleGraph V₂) (x₂ : V₂ → Fin m) (K : ℕ),
-        Fintype.card V₁ ≤ B → Fintype.card V₂ ≤ B →
+        (∀ v, (G₁.neighborSet v).ncard ≤ B) → (∀ v, (G₂.neighborSet v).ncard ≤ B) →
+        (ginEmbed ε mlp K G₁ (fun v => oneHot (x₁ v)) ≠
+            ginEmbed ε mlp K G₂ (fun v => oneHot (x₂ v)) ↔ ∃ k ≤ K, T.DecidesAt k G₁ x₁ G₂ x₂) ∧
         ∑ k, ginEmbed ε mlp K G₁ (fun v => oneHot (x₁ v)) k ⬝ᵥ
             ginEmbed ε mlp K G₂ (fun v => oneHot (x₂ v)) k = T.kernel K G₁ x₁ G₂ x₂ := by
   classical
@@ -325,7 +341,28 @@ theorem gin_kernel (T : WLTest (Fin m)) (B : ℕ) (hε : ∀ k, Irrational (ε k
       fun a ha b hb hab => hi k (hX a ha) (hX' b hb) hab
     simpa using this
   obtain ⟨mlp, hmlp, h⟩ := exists_gin_feature_eq.{0, v} N (fun k a => oneHot (i k a)) hE
-  refine ⟨_, mlp, hmlp, fun {V₁ V₂} _ _ G₁ x₁ G₂ x₂ K h₁ h₂ => ?_⟩
+  -- The sums of the encodings tell apart the multisets of features of any size.
+  have hsum : ∀ k, Set.InjOn (sumPool fun a => oneHot (i k a)) {X | ∀ x ∈ X, x ∈ N.space B k} := fun k => by
+    intro X hX X' hX' hs
+    simp only [← sumPool_map oneHot (i k)] at hs
+    have := Multiset.map_eq_map_of_imp (h := id) (h' := id) (sumPool_oneHot_injective hs)
+      fun a ha b hb hab => hi k (hX a ha) (hX' b hb) hab
+    simpa using this
+  refine ⟨_, mlp, hmlp, fun {V₁ V₂} _ _ G₁ x₁ G₂ x₂ K h₁ h₂ => ⟨?_, ?_⟩⟩
+  · have key : ∀ k : Fin (K + 1), ginEmbed ε mlp K G₁ (fun v => oneHot (x₁ v)) k ≠
+        ginEmbed ε mlp K G₂ (fun v => oneHot (x₂ v)) k ↔ T.DecidesAt k G₁ x₁ G₂ x₂ := fun k => by
+      have e₁ : ginEmbed ε mlp K G₁ (fun v => oneHot (x₁ v)) k =
+          N.embed (sumPool fun a => oneHot (i k a)) G₁ x₁ :=
+        ginEmbed_eq_sumPool (E := fun k a => oneHot (i k a)) (h G₁ x₁ h₁) K k
+      have e₂ : ginEmbed ε mlp K G₂ (fun v => oneHot (x₂ v)) k =
+          N.embed (sumPool fun a => oneHot (i k a)) G₂ x₂ :=
+        ginEmbed_eq_sumPool (E := fun k a => oneHot (i k a)) (h G₂ x₂ h₂) K k
+      rw [e₁, e₂]
+      exact embed_ne_iff_decidesAt T (hsum k) (mem_space_of_mem_nodes N h₁ x₁ k)
+        (mem_space_of_mem_nodes N h₂ x₂ k)
+    rw [Function.ne_iff]
+    exact ⟨fun ⟨k, hk⟩ => ⟨k, Nat.lt_succ_iff.mp k.2, (key k).mp hk⟩,
+      fun ⟨k, hk, hd⟩ => ⟨⟨k, Nat.lt_succ_iff.mpr hk⟩, (key ⟨k, _⟩).mpr hd⟩⟩
   rw [WLTest.kernel, ← Fin.sum_univ_eq_sum_range
     (fun k => #{p : V₁ × V₂ | T.label G₁ x₁ k p.1 = T.label G₂ x₂ k p.2})]
   push_cast
@@ -340,7 +377,7 @@ theorem gin_kernel (T : WLTest (Fin m)) (B : ℕ) (hε : ∀ k, Irrational (ε k
   simp only [Finset.mem_filter, Finset.mem_univ, true_and]
   -- Same number, same feature, same label.
   exact Iff.trans
-    ⟨fun hp => hi k (feature_mem_space N h₁ G₁ x₁ k p.1) (feature_mem_space N h₂ G₂ x₂ k p.2) hp,
+    ⟨fun hp => hi k (feature_mem_space N h₁ x₁ k p.1) (feature_mem_space N h₂ x₂ k p.2) hp,
       congrArg (i k)⟩
     (feature_eq_iff_label_eq T (injectiveGNN_aggregate _) (injectiveGNN_combine _) k p.1 p.2)
 

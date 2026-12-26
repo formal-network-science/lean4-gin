@@ -107,7 +107,9 @@ theorem mean_max_unlabeled {H : ℕ → Type} {m : ℕ → Type} (f : ∀ k, H k
       (maxGNN_feature f φ (fun _ => a) (mem_nbhd_unit h₂) k v₂).symm⟩
 
 /-- The networks that aggregate by the elementwise maximum of `f` over the node and its neighbors,
-followed by any function: the variants of GIN-0 with max-pooling, in Section 7. -/
+followed by any function: the variants of GIN-0 with max-pooling, in Section 7, when the maximum replaces
+the sum over the node and its neighbors. When it replaces the sum over the neighbors only, they are of the
+form of `maxGNN`. -/
 noncomputable def closedMaxGNN {H : ℕ → Type} {m : ℕ → Type} (f : ∀ k, H k → m k → ℝ)
     (φ : ∀ k, (m k → ℝ) → H (k + 1)) : GNN H where
   A k := Multiset (H k)
@@ -115,8 +117,8 @@ noncomputable def closedMaxGNN {H : ℕ → Type} {m : ℕ → Type} (f : ∀ k,
   combine k h X := φ k (maxPool (f k) (h ::ₘ X))
 
 /-- **Section 5.2, the closed neighborhood** (`gin:closed-unlabeled`). When the mean, or the maximum, is
-over the node and its neighbors, as in Equation (2.3) and in the variants of GIN-0 of Section 7, a network
-gives one feature to all the nodes of all the unlabeled graphs, isolated nodes included. -/
+over the node and its neighbors, as in Equation (2.3), a network gives one feature to all the nodes of all
+the unlabeled graphs, isolated nodes included. -/
 theorem closed_unlabeled {H : ℕ → Type} {m : ℕ → Type} (f : ∀ k, H k → m k → ℝ)
     (φ : ∀ k, (m k → ℝ) → H (k + 1)) (a : H 0) (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂) (k : ℕ)
     (v₁ : V₁) (v₂ : V₂) :
@@ -159,8 +161,9 @@ theorem closed_unlabeled {H : ℕ → Type} {m : ℕ → Type} (f : ∀ k, H k �
 /-- **Section 7, mean aggregation with the mean as readout** (`gin:mean-readout`). On unlabeled graphs, a
 network that aggregates by means and whose readout is a mean too gives the same embedding to all the
 graphs, whatever their sizes. In the paper's words, such networks "fail to capture any structures of the
-unlabeled graphs". The mean over the neighbors needs graphs without isolated nodes, and the mean over the
-closed neighborhood does not. -/
+unlabeled graphs". The readout here is over the layer `K`, and `K` is any number, so that the readouts of
+all the layers, in Equation (4.2), are the same too. The mean over the neighbors needs graphs without
+isolated nodes, and the mean over the closed neighborhood does not. -/
 theorem mean_readout_unlabeled {H : ℕ → Type} {m : ℕ → Type} {ι : Type*} [Nonempty V₁] [Nonempty V₂]
     (f : ∀ k, H k → m k → ℝ) (φ : ∀ k, H k → (m k → ℝ) → H (k + 1)) (ψ : ∀ k, (m k → ℝ) → H (k + 1))
     (a : H 0) (K : ℕ) (r : H K → ι → ℝ) (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂) :

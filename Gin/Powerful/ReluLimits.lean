@@ -7,9 +7,9 @@ public import Mathlib.Data.Fintype.BigOperators
 /-! # Section 4: what perceptrons with ReLU cannot do
 
 A multi-layer perceptron with rectified linear units has a fixed size. On the natural numbers it is
-eventually a polynomial of degree one, so that it is not the function `f` of Lemma 5 on an infinite set, and
-a Graph Isomorphism Network with such perceptrons is not as powerful as the Weisfeiler–Lehman test on graphs
-of all sizes. -/
+eventually a polynomial of degree at most one, so that it is not the function `f` of Lemma 5 on the set of the
+natural numbers, and a Graph Isomorphism Network with such perceptrons is not as powerful as the
+Weisfeiler–Lehman test on all graphs. -/
 
 @[expose] public section
 
@@ -173,11 +173,12 @@ theorem eventuallyPoly_cliqueFeature (hmlp : ∀ k, IsMLP (mlp k)) (k : ℕ) :
   | zero => exact .const 0 a
   | succ k ih => exact (hmlp k).eventuallyPoly (ih.smul (ε k))
 
-/-- **Section 4.2, the size of the graphs** (`gin:size-bound`). For every GIN whose perceptrons have
+/-- **Section 4.2, no GIN for all graphs** (`gin:all-graphs`). For every GIN whose perceptrons have
 rectified linear units, whatever their size, and for every number of layers, there are two graphs, with
 one feature at all the nodes, that the network maps to the same embedding and that the Weisfeiler–Lehman
-test tells apart at the first iteration. The bound on the size of the graphs in `gin_power` is needed. -/
-theorem gin_not_all_sizes (hmlp : ∀ k, IsMLP (mlp k)) (K : ℕ) :
+test tells apart at the first iteration. They are disjoint unions of complete graphs, of large degrees:
+without any bound on the graphs, `gin_power` and `gin_kernel` are false. -/
+theorem gin_not_all_graphs (hmlp : ∀ k, IsMLP (mlp k)) (K : ℕ) :
     ∃ (V₁ V₂ : Type) (_ : Fintype V₁) (_ : Fintype V₂) (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂),
       (∀ {𝒳 : Type u} (T : WLTest 𝒳) (b : 𝒳), T.DecidesAt 1 G₁ (fun _ => b) G₂ fun _ => b) ∧
       ginEmbed ε mlp K G₁ (fun _ => a) = ginEmbed ε mlp K G₂ fun _ => a := by

@@ -154,7 +154,7 @@ theorem eq_of_attach_map_eq {S : Set 𝒳} {X X' : Multiset 𝒳} (hX : ∀ x �
   rw [Multiset.map_map, Multiset.map_map] at h1
   exact (X.attach_map_val.symm.trans h1).trans X'.attach_map_val
 
-/-- Lemma 5 for a countable subset of any set. -/
+/-- The injectivity of Lemma 5 for a countable subset of any set. -/
 theorem exists_sumPool_injOn {S : Set 𝒳} (hS : S.Countable) {n : ℕ} (hn : 0 < n) (B : ℕ) :
     ∃ f : 𝒳 → Fin n → ℝ, Set.InjOn (sumPool f) {X | (∀ x ∈ X, x ∈ S) ∧ X.card ≤ B} := by
   classical
@@ -169,7 +169,7 @@ theorem exists_sumPool_injOn {S : Set 𝒳} (hS : S.Countable) {n : ℕ} (hn : 0
     (show (X'.attach.map fun a => (⟨a.1, hX' a.1 a.2⟩ : S)) ∈
       {Y : Multiset S | Y.card ≤ B} by simpa using hXB') h)
 
-/-- Corollary 6 for a countable subset of any set. -/
+/-- The injectivity of Corollary 6 for a countable subset of any set. -/
 theorem exists_pair_injOn {S : Set 𝒳} (hS : S.Countable) {n : ℕ} (hn : 0 < n) (B : ℕ) :
     ∃ f : 𝒳 → Fin n → ℝ, ∀ ε, Irrational ε →
       Set.InjOn (fun p : 𝒳 × Multiset 𝒳 => (1 + ε) • f p.1 + sumPool f p.2)

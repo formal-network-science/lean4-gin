@@ -98,13 +98,14 @@ theorem countable_multiset_card_le_of_subset {α : Type u} {S : Set α} (hS : S.
 
 variable {H : ℕ → Type u}
 
-/-- The features of the nodes of the graphs with at most `B` nodes are in the spaces of the features. -/
-theorem feature_mem_space (N : GNN H) {B : ℕ} {V : Type v} [Fintype V] (hV : Fintype.card V ≤ B)
-    (G : SimpleGraph V) (x : V → H 0) (k : ℕ) (v : V) : N.feature G x k v ∈ N.space B k := by
+/-- The features of the nodes of the graphs with degrees at most `B` are in the spaces of the features. -/
+theorem feature_mem_space (N : GNN H) {B : ℕ} {V : Type v} [Fintype V] {G : SimpleGraph V}
+    (hG : ∀ v, (G.neighborSet v).ncard ≤ B) (x : V → H 0) (k : ℕ) (v : V) :
+    N.feature G x k v ∈ N.space B k := by
   induction k generalizing v with
   | zero => exact Set.mem_univ _
   | succ k ih =>
-    refine ⟨_, ih v, _, fun a ha => ?_, (card_nbhd_le _ _ _).trans hV, rfl⟩
+    refine ⟨_, ih v, _, fun a ha => ?_, (card_nbhd _ _ _).trans_le (hG v), rfl⟩
     obtain ⟨u, -, rfl⟩ := mem_nbhd.mp ha
     exact ih u
 
@@ -129,7 +130,7 @@ theorem lemma4 [Countable (H 0)] (N : GNN H) (k : ℕ) :
       exact ⟨(c, X), ⟨hc, hX, hXB⟩, rfl⟩
   refine ⟨hB, (Set.countable_iUnion hB).mono ?_⟩
   rintro _ ⟨V, _, G, x, v, rfl⟩
-  exact Set.mem_iUnion.mpr ⟨Fintype.card V, feature_mem_space N le_rfl G x k v⟩
+  exact Set.mem_iUnion.mpr ⟨Fintype.card V, feature_mem_space N (ncard_neighborSet_le G) x k v⟩
 
 /-- With finitely many input features, the space of the features on neighborhoods of bounded size is
 finite. -/
